@@ -324,7 +324,7 @@ function connect(name){
   ws.onmessage=e=>{if(typeof e.data!=="string")return;let j;try{j=JSON.parse(e.data)}catch{return}if(j.event==="roomInfo"){$("live").textContent="● verbunden";return}if(j.event==="streamEnd"){$("live").textContent="LIVE beendet";return}flatten(e.data).forEach(handle)};
   ws.onerror=()=>{if(!opened)fail()};
   ws.onclose=e=>{$("live").textContent="offline";$("live").style.background="#000b";
-    if(e.code===4404){$("msg").textContent="Du bist noch nicht live. Starte zuerst dein LIVE, dann nochmal verbinden.";$("setup").classList.add("on")}
+    if(e.code===4404){$("msg").textContent="TikTok meldet: @"+want+" ist gerade nicht live. Ich versuche es in 60 Sekunden automatisch nochmal …";$("setup").classList.add("on");setTimeout(()=>{if(want)connect(want)},60000)}
     else if(opened&&want)setTimeout(()=>connect(want),4000);else if(!opened)fail(e.code)};
 }
 function fail(code){$("msg").textContent="Verbindung klappt nicht"+(code?` (Code ${code})`:"")+". Öffne das Spiel über den Link aus dem Chat, nicht in der Claude-Vorschau."}
