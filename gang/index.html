@@ -68,6 +68,12 @@ html,body{height:100%;background:#05040c;color:#fff;font:600 16px/1.25 "Barlow C
 #msg{min-height:22px;color:var(--gold);font-size:17px;margin:6px 0}
 #hand{inset:auto 0 0 0;padding:12px 14px calc(env(safe-area-inset-bottom) + 10px);border-radius:18px 18px 0 0}
 #hand h2{font-size:20px;margin:0 0 4px}
+.host{position:absolute;left:8px;bottom:calc(env(safe-area-inset-bottom) + 64px);display:flex;align-items:flex-end;gap:6px;transform:translateX(-120%);transition:transform .6s cubic-bezier(.2,.9,.3,1.2);z-index:6;max-width:94%;pointer-events:none}
+.host.on{transform:none}
+.hfig{width:110px;flex:none;filter:drop-shadow(0 6px 10px #000a)}
+.hb{background:#fff;color:#111;border-radius:16px 16px 16px 4px;padding:8px 12px;font:800 19px/1.2 "Barlow Condensed";margin-bottom:60px;box-shadow:0 4px 0 #0006;max-width:240px}
+.hb b{display:block;font:13px "Bungee";color:#c0101f}
+.talk .feed,.talk .gifts{opacity:0;transition:opacity .4s}
 #load{position:absolute;inset:0;display:grid;place-items:center;font:20px "Bungee";color:var(--gold)}
 </style>
 </head>
@@ -88,7 +94,18 @@ html,body{height:100%;background:#05040c;color:#fff;font:600 16px/1.25 "Barlow C
   <div class="help">Schreib <b>1</b> = <span style="color:var(--red)">ROT</span> · <b>2</b> = <span style="color:var(--blue)">BLAU</span> · ❤️ = Kraft</div>
   <div class="pop" id="pop"><div class="e" id="pe"></div><div class="n" id="pn"></div><div class="a" id="pa"></div></div>
   <div class="big" id="big"><div><h2 id="bh"></h2><p id="bp"></p></div></div>
-  <div class="menu" id="menu"><button id="mSet">⚙︎</button><button id="mHand">＋ Spieler</button><button id="mMus">🔊 Musik</button><span id="live">offline</span></div>
+  <div class="host" id="host"><svg viewBox="0 0 120 150" class="hfig" aria-hidden="true">
+  <ellipse cx="60" cy="146" rx="44" ry="5" fill="#0008"/>
+  <path d="M18 150 Q16 104 60 98 Q104 104 102 150Z" fill="#1c1c24"/>
+  <path d="M42 104 Q60 126 78 104" fill="none" stroke="#ffd23f" stroke-width="4"/>
+  <circle cx="60" cy="126" r="5" fill="#ffd23f"/>
+  <path d="M26 66 Q24 20 60 16 Q96 20 94 66 Q96 96 60 104 Q24 96 26 66Z" fill="#26262f"/>
+  <ellipse cx="60" cy="64" rx="25" ry="30" fill="#b9825a"/>
+  <rect x="36" y="52" width="48" height="12" rx="5" fill="#0d0d12"/><rect x="40" y="54" width="14" height="5" rx="2" fill="#2f8bff" opacity=".6"/><rect x="66" y="54" width="14" height="5" rx="2" fill="#ff3a4c" opacity=".6"/>
+  <ellipse id="mouth" cx="60" cy="80" rx="8" ry="2" fill="#3a1414"/>
+  <path d="M30 44 Q60 22 90 44" fill="none" stroke="#33333d" stroke-width="6"/>
+</svg><div class="hb"><b>DER BOSS</b><span id="htxt"></span></div></div>
+<div class="menu" id="menu"><button id="mSet">⚙︎</button><button id="mHand">＋ Spieler</button><button id="mMus">🔊 Musik</button><span id="live">offline</span></div>
 </div>
 <div class="panel on" id="setup">
   <h2>Gangkrieg LIVE</h2>
@@ -333,7 +350,7 @@ function act(user,kind,dia=0,text=""){
 }
 
 /* ---------- Ton ---------- */
-let AC=null,master=null,musicOn=true,music=null;
+let AC=null,master=null,musicOn=true,music=null,musicBus=null;
 function audio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.8;master.connect(AC.destination);startMusic()}catch{}}
 function tone(f,d,type="square",v=.15,slide=0,delay=0){if(!AC)return;const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
 function noise(d,v=.3,lp=900,delay=0){if(!AC)return;const t=AC.currentTime+delay,n=AC.createBufferSource(),b=AC.createBuffer(1,Math.max(1,AC.sampleRate*d|0),AC.sampleRate),ch=b.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);n.buffer=b;const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=lp;const g=AC.createGain();g.gain.value=v;n.connect(f);f.connect(g);g.connect(master);n.start(t)}
@@ -342,8 +359,64 @@ cash(){tone(1320,.08,"square",.1);tone(1760,.25,"square",.1,0,.08)},siren(){for(
 rain(){for(let i=0;i<10;i++)tone(1200+Math.random()*900,.12,"square",.07,0,i*.1)},boom(){noise(1.4,.7,500);tone(80,1.2,"sine",.4,-50)},
 party(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.18,"square",.1,0,i*.14))},coup(){[392,523,659,784].forEach((f,i)=>tone(f,.35,"sawtooth",.12,0,i*.18));noise(1,.5,600,.5)}};
 function sfx(k){try{SFX[k]&&SFX[k]()}catch{}}
-function startMusic(){if(!AC||music)return;const beat=60/92,bass=[49,49,58.3,43.7],lead=[0,392,0,349,0,311,0,294];let n=0;
-  music=setInterval(()=>{if(!musicOn||document.hidden)return;const f=bass[(n>>3)%4];if(n%2===0)tone(f,beat*.8,"sawtooth",.08);if(n%4===0)tone(55,.25,"sine",.35,-30);if(n%4===2)noise(.12,.22,2500);if(n%2===1)noise(.03,.08,9000);const l=lead[n%8];if(l&&(n>>3)%2)tone(l,beat*.4,"triangle",.04);n++},beat*1000/2)}
+function startMusic(){if(!AC||music)return;
+  /* Eigener UK-Drill-Beat: 142 BPM, gleitende 808, Hi-Hat-Triolen, Snare auf 3, düsteres Piano */
+  const bpm=142,six=60/bpm/4;let step=0,next=AC.currentTime+.1;
+  const bus=AC.createGain();bus.gain.value=1;bus.connect(master);musicBus=bus;
+  const T=(f,d,type,v,t,slideTo)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+d*.6);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(bus);o.start(t);o.stop(t+d+.05)};
+  const Nz=(d,v,hp,t)=>{const n=AC.createBufferSource(),bf=AC.createBuffer(1,Math.max(1,AC.sampleRate*d|0),AC.sampleRate),ch=bf.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/ch.length,2);n.buffer=bf;const f=AC.createBiquadFilter();f.type="highpass";f.frequency.value=hp;const g=AC.createGain();g.gain.value=v;n.connect(f);f.connect(g);g.connect(bus);n.start(t)};
+  const kick=t=>{T(150,.35,"sine",.9,t,45)};
+  const snare=t=>{Nz(.22,.55,1500,t);T(220,.12,"triangle",.25,t,140)};
+  const hat=(t,v=.18)=>Nz(.035,v,8000,t);
+  const s808=(f,t,d,slide)=>{T(f,d,"sine",.75,t,slide);T(f*2,d*.5,"triangle",.08,t,slide?slide*2:0)};
+  // Bass-Noten (Hz) je Takt: düster in c-Moll
+  const bass=[[65.4,0,null],[65.4,6,null],[77.8,10,65.4],[51.9,14,null]],bars=[0,0,-3,2];
+  const piano=[[523.3,622.3,784],[466.2,587.3,698.5],[415.3,523.3,622.3],[392,493.9,587.3]];
+  const melody=[784,0,0,740,0,622.3,0,0,587.3,0,622.3,0,523.3,0,0,0];
+  music=setInterval(()=>{if(!AC)return;while(next<AC.currentTime+.25){const t=next,i=step%16,bar=(step>>4)%4;
+    if(musicOn&&!document.hidden){
+      // Drums
+      if(i===0||i===7||(i===10&&bar%2))kick(t);
+      if(i===8)snare(t);if(i===15&&bar===3)snare(t+six*.5);
+      if(i%2===0)hat(t,.16);if((i===11||i===14)&&bar%2===1){for(let k=0;k<3;k++)hat(t+k*six*2/3,.12)}if(i===6&&bar>=2){for(let k=0;k<4;k++)hat(t+k*six/2,.1)}
+      // 808 mit Gleiten
+      for(const[f,pos,sl]of bass)if(i===pos){const ff=f*Math.pow(2,bars[bar]/12);s808(ff,t,six*(pos===14?2:4),sl?sl*Math.pow(2,bars[bar]/12):0)}
+      // Piano-Akkord + Melodie
+      if(i===0){for(const f of piano[bar])T(f/2,six*14,"triangle",.035,t)}
+      const m=melody[i];if(m&&bar!==3)T(m/2,six*2.5,"sine",.06,t)
+    }
+    next+=six;step++}},50)}
+
+/* ---------- Sprecher: alle 5–10 Min. ca. 1 Minute ---------- */
+let speaking=false,voice=null;
+function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith("de"));voice=vs.find(v=>/male|mann|markus|yannick|viktor|martin/i.test(v.name))||vs[0]||null}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch{}
+const accName=()=>want?"@"+want:"diesem Kanal";
+function hostLines(){
+  const r=owner.filter(o=>o==="r").length,b=4-r,lead=r>b?"ROT führt mit "+r+" Vierteln":b>r?"BLAU führt mit "+b+" Vierteln":"Es steht unentschieden, zwei zu zwei";
+  const top=[...players.values()].sort((a,b)=>b.pts-a.pts)[0];
+  return[
+    "Yo, hier spricht der Boss! Willkommen im Gangkrieg.",
+    lead+". "+(top?top.name+" ist gerade der aktivste Spieler.":"Wer holt sich die Stadt?"),
+    "Schreib eins für ROT oder zwei für BLAU, dann fährst du mit deinem eigenen Auto mit.",
+    "Jeder Like gibt deiner Gang Kraft und deinem Auto Nitro.",
+    "Eine Rose macht dein Auto zum Sportwagen. Ein Donut hetzt dir die Polizei auf den Hals.",
+    "Mit dem Hut kommt der Hubschrauber. Die Geldpistole lässt es Geld regnen.",
+    "Die Galaxie wirft eine Bombe auf das umkämpfte Viertel. Und mit dem Pool-DJ feiert die ganze Stadt.",
+    "Folg "+accName()+", damit du den nächsten Gangkrieg nicht verpasst. Teil das LIVE mit deinen Leuten!",
+    "Der Boss ist raus. Haut rein!"];
+}
+function say(text){return new Promise(res=>{$("htxt").textContent=text;let done=false;const t0=performance.now(),minT=Math.max(2500,text.length*55);const fin=()=>{const w=minT-(performance.now()-t0);if(w>0&&!done){setTimeout(fin,w);return}if(!done){done=true;$("mouth").setAttribute("ry","2");clearInterval(mt);res()}};
+  const mt=setInterval(()=>$("mouth").setAttribute("ry",String(2+Math.random()*6)),110);
+  try{const u=new SpeechSynthesisUtterance(text);u.lang="de-DE";if(voice)u.voice=voice;u.rate=1.02;u.pitch=.75;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch{}
+  setTimeout(fin,Math.max(3500,text.length*85))})}
+async function hostShow(){
+  if(speaking||raceOn)return;speaking=true;$("host").classList.add("on");$("app").classList.add("talk");if(musicBus)musicBus.gain.value=.35;
+  for(const l of hostLines()){await say(l);await new Promise(r=>setTimeout(r,700))}
+  $("host").classList.remove("on");$("app").classList.remove("talk");if(musicBus)musicBus.gain.value=1;speaking=false;
+}
+let hostClock=60;
+setInterval(()=>{if(--hostClock<=0){hostClock=300+Math.random()*300|0;hostShow()}},1000);
 
 /* ---------- TikTok-Verbindung (tik.tools, inoffiziell) ---------- */
 function findUser(o,d=0){if(!o||typeof o!=="object"||d>4)return null;
@@ -394,7 +467,7 @@ $("hclose").onclick=()=>{$("hand").classList.remove("on");peek()};
 const hn=()=>{const n=$("hname").value.trim();return n?{id:"h:"+n.toLowerCase(),name:n}:null};
 $("h1").onclick=()=>act(hn(),"chat",0,"1");$("h2").onclick=()=>act(hn(),"chat",0,"2");$("hl").onclick=()=>act(hn(),"like");
 document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const u=hn();if(!u)return;join(u).lastEach=+b.dataset.g;act(u,"gift",+b.dataset.g)});
-window.__test={act,join,startRace,players};
+window.__test={act,join,startRace,players,hostShow};
 </script>
 </body>
 </html>
