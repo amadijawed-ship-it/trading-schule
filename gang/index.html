@@ -447,8 +447,8 @@ function connect(name){
     const list=Array.isArray(j)?j:Array.isArray(j.messages)?j.messages:Array.isArray(j.events)?j.events:[j];list.forEach(handle)};
   ws.onerror=()=>{if(!opened)fail()};
   ws.onclose=e=>{$("live").textContent="offline";$("live").style.background="#000b";
-    if(e.code===4404){$("msg").textContent="TikTok meldet: @"+want+" ist gerade nicht live. Neuer Versuch in 60 Sekunden …";$("setup").classList.add("on");setTimeout(()=>{if(want)connect(want)},60000)}
-    else if(opened&&want)setTimeout(()=>connect(want),4000);else if(!opened)fail(e.code)};
+    if(e.code===4404){$("msg").textContent="TikTok meldet: @"+want+" ist gerade nicht live. Neuer Versuch in 3 Minuten …";$("setup").classList.add("on");setTimeout(()=>{if(want)connect(want)},180000)}
+    else if(e.code===4429||e.code===429||/limit|rate/i.test(e.reason||"")){$("msg").textContent="Gratis-Limit erreicht (max. 6 Verbindungen pro Stunde). Neuer Versuch in 10 Minuten …";$("setup").classList.add("on");setTimeout(()=>{if(want)connect(want)},600000)}else if(opened&&want)setTimeout(()=>connect(want),4000);else if(!opened)fail(e.code+(e.reason?" – "+e.reason:""))};
 }
 function fail(code){$("msg").textContent="Verbindung klappt nicht"+(code?` (Code ${code})`:"")+". Prüfe den Namen und ob du live bist."}
 try{const s=localStorage.getItem("gang-user");if(s)$("user").value="@"+s}catch{}

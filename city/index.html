@@ -325,8 +325,8 @@ function connect(name){
   ws.onmessage=e=>{if(typeof e.data!=="string")return;let j;try{j=JSON.parse(e.data)}catch{return}if(j.event==="roomInfo"){$("live").textContent="● verbunden";return}if(j.event==="streamEnd"){$("live").textContent="LIVE beendet";return}flatten(e.data).forEach(handle)};
   ws.onerror=()=>{if(!opened)fail()};
   ws.onclose=e=>{$("live").textContent="offline";$("live").style.background="#000b";
-    if(e.code===4404){$("msg").textContent="TikTok meldet: @"+want+" ist gerade nicht live. Ich versuche es in 60 Sekunden automatisch nochmal …";$("setup").classList.add("on");setTimeout(()=>{if(want)connect(want)},60000)}
-    else if(opened&&want)setTimeout(()=>connect(want),4000);else if(!opened)fail(e.code)};
+    if(e.code===4404){$("msg").textContent="TikTok meldet: @"+want+" ist gerade nicht live. Neuer Versuch in 3 Minuten …";$("setup").classList.add("on");setTimeout(()=>{if(want)connect(want)},180000)}
+    else if(e.code===4429||e.code===429||/limit|rate/i.test(e.reason||"")){$("msg").textContent="Gratis-Limit erreicht (max. 6 Verbindungen pro Stunde). Neuer Versuch in 10 Minuten …";$("setup").classList.add("on");setTimeout(()=>{if(want)connect(want)},600000)}else if(opened&&want)setTimeout(()=>connect(want),4000);else if(!opened)fail(e.code+(e.reason?" – "+e.reason:""))};
 }
 function fail(code){$("msg").textContent="Verbindung klappt nicht"+(code?` (Code ${code})`:"")+". Öffne das Spiel über den Link aus dem Chat, nicht in der Claude-Vorschau."}
 try{const s=localStorage.getItem("nacht-user");if(s)$("user").value="@"+s}catch{}
