@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nachtstadt LIVE</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nachtstadt">
+<meta name="theme-color" content="#07060f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE laut, nächtlich, Action-Spiel
+   IDEA Stadtplan von oben bei Nacht, Zuschauer fahren als Autos herum
+   PICTURE Vollbild-Karte mit Straßen, Neon, Autos, Polizei, Hubschrauber
+   COLOUR Nachtblau-schwarz, Neon-Pink und Türkis, Geld-Grün als Akzent
+   TYPE Bungee für Titel/Zahlen, Barlow Condensed für Text */
+:root{color-scheme:dark;--pink:#ff2e88;--cyan:#22e4ff;--cash:#7dff6a;--gold:#ffd23f}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{height:100%;background:#07060f;color:#fff;font:600 16px/1.25 "Barlow Condensed",system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{position:relative;height:100%;max-width:560px;margin:0 auto;overflow:hidden}
+canvas#map{position:absolute;inset:0;width:100%;height:100%}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="map"></canvas>
+
+<style>
+.hud{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 50px) 12px 0;pointer-events:none}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.cash{font:28px "Bungee";color:var(--cash);text-shadow:0 0 10px #000,0 2px 0 #0a3a06}
+.goal{font-size:15px;color:#d6ffd0;text-shadow:0 1px 3px #000}
+.stars{font-size:26px;letter-spacing:2px;color:#444;text-shadow:0 2px 0 #000}
+.stars b{color:var(--gold);text-shadow:0 0 8px #ff9b00}
+.bar{height:10px;background:#000a;border:2px solid #000;border-radius:6px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cash),#e8ff6a);transition:width .5s}
+.district{margin-top:8px;font:18px "Bungee";color:var(--cyan);text-shadow:0 0 12px var(--cyan),0 2px 0 #000}
+.feed{position:absolute;left:10px;bottom:calc(env(safe-area-inset-bottom) + 118px);width:62%;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+.feed div{background:#000b;border-left:4px solid var(--pink);padding:3px 8px;font-size:16px;border-radius:4px;animation:slide .35s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes slide{from{transform:translateX(-110%)}}
+.rules{position:absolute;left:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);background:#000c;border:2px solid #222;border-radius:10px;padding:6px 10px;font-size:15px;line-height:1.3;pointer-events:none}
+.rules b{color:var(--cyan)}
+.rank{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);background:#000c;border:2px solid #222;border-radius:10px;padding:6px 10px;font-size:15px;line-height:1.3;max-width:42%;pointer-events:none}
+.rank div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big{position:absolute;inset:0;display:none;place-items:center;text-align:center;pointer-events:none;background:radial-gradient(#0008,#000c)}
+.big.on{display:grid}
+.big h2{font:44px/1 "Bungee";color:var(--gold);text-shadow:0 0 18px #ff9b00,0 4px 0 #000;padding:0 10px}
+.big p{font-size:22px;margin-top:8px}
+</style>
+<div class="hud">
+  <div class="top">
+    <div><div class="cash" id="cash">$0</div><div class="goal" id="goal">Coup-Ziel: $50.000</div></div>
+    <div class="stars" id="stars">★★★★★</div>
+  </div>
+  <div class="bar"><i id="fill"></i></div>
+  <div class="district" id="district">DOWNTOWN</div>
+</div>
+<div class="feed" id="feed"></div>
+<div class="rules"><div>💬 Kommentar = Auto</div><div>❤️ Like = Nitro</div><div><b>💎 1+</b> Sportwagen</div><div><b>💎 10+</b> Polizei-Jagd ★</div><div><b>💎 99+</b> Hubschrauber</div><div><b>💎 299+</b> Mega-Coup</div></div>
+<div class="rank" id="rank"><b>🏆 Bosse</b><div>noch keiner</div></div>
+<div class="big" id="big"><div><h2 id="bh"></h2><p id="bp"></p></div></div>
+
+<style>
+.menu{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:10px;right:10px;display:flex;gap:6px;z-index:9;transition:opacity .4s}
+.menu.hide{opacity:0}
+.menu button{font:800 15px "Barlow Condensed";border:0;border-radius:20px;padding:6px 14px;background:#000b;color:#fff;min-height:38px}
+#live{margin-left:auto;align-self:center;font-size:14px;background:#000b;padding:5px 12px;border-radius:20px}
+.panel{position:absolute;inset:0;z-index:10;background:#07060ff2;padding:calc(env(safe-area-inset-top) + 24px) 18px 20px;overflow:auto;display:none}
+.panel.on{display:block}
+.panel h2{font:30px/1.05 "Bungee";color:var(--pink);margin-bottom:10px}
+.panel p,.panel li{font-size:18px;color:#d8d4f0;margin-bottom:8px}
+.panel ol{padding-left:22px}
+.panel input{width:100%;font:600 18px "Barlow Condensed";padding:10px 12px;border-radius:12px;border:2px solid #3b2a6a;background:#120e26;color:#fff;margin:6px 0}
+.panel button{font:800 18px "Barlow Condensed";border:0;border-radius:12px;padding:10px 16px;min-height:46px;background:var(--pink);color:#fff;margin:4px 4px 4px 0}
+.panel button.alt{background:#2a2350}
+.btns{display:flex;flex-wrap:wrap}
+#msg{min-height:22px;color:var(--gold);font-size:17px;margin:6px 0}
+#hand{inset:auto 0 0 0;padding:12px 14px calc(env(safe-area-inset-bottom) + 10px);border-radius:18px 18px 0 0}
+#hand h2{font-size:20px;margin:0 0 4px}
+</style>
+<div class="menu" id="menu"><button id="mSet">⚙︎ Einstellungen</button><button id="mHand">＋ Spieler</button><span id="live">offline</span></div>
+
+<div class="panel on" id="setup">
+  <h2>Nachtstadt LIVE</h2>
+  <p>Jeder Zuschauer fährt als eigenes Auto durch die Stadt. Likes geben Nitro, Geschenke bringen Sportwagen, Polizei-Jagden und Hubschrauber. Jede Aktion füllt die Coup-Kasse. Ist sie voll, ist der Coup geschafft und es geht ins nächste Viertel.</p>
+  <ol>
+    <li>Starte in TikTok dein LIVE über <b>Handyspiele</b>.</li>
+    <li>Gib hier deinen TikTok-Namen ein und tippe auf „Verbinden“.</li>
+    <li>Lass das Spiel offen. Die Menüleiste blendet sich von selbst aus.</li>
+  </ol>
+  <input id="user" placeholder="@dein_tiktok_name" autocapitalize="off" autocomplete="off">
+  <div class="btns"><button id="go">Verbinden</button><button class="alt" id="noconn">Ohne Verbindung</button></div>
+  <div id="msg"></div>
+</div>
+<div class="panel" id="hand">
+  <h2>Spieler eintragen</h2>
+  <input id="hname" placeholder="Name aus dem Chat">
+  <div class="btns"><button id="hc">Auto</button><button class="alt" id="hl">❤️</button><button class="alt" data-g="1">💎1</button><button class="alt" data-g="10">💎10</button><button class="alt" data-g="99">💎99</button><button class="alt" data-g="299">💎299</button><button class="alt" id="hclose">✕</button></div>
+</div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const GOAL=50000,MAXCARS=50;
+const DISTRICTS=["DOWNTOWN","HAFENVIERTEL","NEON STRIP","VILLENHÜGEL","INDUSTRIEPARK","STRANDPROMENADE"];
+const COLORS=["#ff2e88","#22e4ff","#ffd23f","#7dff6a","#b46bff","#ff8a3d","#ffffff","#ff4b4b"];
+const cv=$("map"),cx=cv.getContext("2d");
+let W=0,H=0,DPR=1,cols=[],rows=[],blocks=[],district=0,cash=0,stars=0,starT=0,heli=null,coup=false;
+const cars=new Map(),cops=[],gifts=new Map(),fx=[];
+
+function layout(){
+  DPR=Math.min(devicePixelRatio||1,3);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);
+  const nc=4,nr=7;cols=[];rows=[];
+  for(let i=0;i<nc;i++)cols.push(Math.round(W*(i+.5)/nc));
+  for(let j=0;j<nr;j++)rows.push(Math.round(H*(.2+.62*j/(nr-1))));
+  seedBlocks();
+}
+function rnd(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+function seedBlocks(){
+  const r=rnd(1234+district*99);blocks=[];
+  for(let i=-1;i<cols.length;i++)for(let j=-1;j<rows.length;j++){
+    const x0=i<0?0:cols[i]+14,x1=i+1<cols.length?cols[i+1]-14:W,y0=j<0?0:rows[j]+14,y1=j+1<rows.length?rows[j+1]-14:H;
+    if(x1-x0<10||y1-y0<10)continue;
+    const kind=r()<.15?"park":r()<.1?"pool":"bld";
+    const bs=[];if(kind==="bld"){const n=1+(r()*3|0);for(let k=0;k<n;k++){const w=(x1-x0)/n;bs.push({x:x0+k*w+3,y:y0+3,w:w-6,h:y1-y0-6,hue:r(),win:r()})}}
+    blocks.push({x0,x1,y0,y1,kind,bs,t:r()*6});
+  }
+}
+const node=(i,j)=>({x:cols[i],y:rows[j],i,j});
+function neighbors(n){const o=[];if(n.i>0)o.push(node(n.i-1,n.j));if(n.i<cols.length-1)o.push(node(n.i+1,n.j));if(n.j>0)o.push(node(n.i,n.j-1));if(n.j<rows.length-1)o.push(node(n.i,n.j+1));return o}
+function randNode(){return node(Math.random()*cols.length|0,Math.random()*rows.length|0)}
+function car(o){const a=randNode(),b=neighbors(a)[Math.random()*4|0]||a;return Object.assign({from:a,to:b,t:Math.random(),speed:.55+Math.random()*.25,nitro:0,x:a.x,y:a.y,ang:0},o)}
+function step(c,dt,target){
+  let s=c.speed*(c.nitro>0?2.2:1)*(c.sport?1.4:1);c.nitro=Math.max(0,c.nitro-dt);
+  const len=Math.hypot(c.to.x-c.from.x,c.to.y-c.from.y)||1;c.t+=s*dt*120/len;
+  if(c.t>=1){c.from=c.to;c.t=0;const ns=neighbors(c.from).filter(n=>!(n.i===c.prev?.i&&n.j===c.prev?.j));
+    if(target){ns.sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y));c.to=Math.random()<.85?ns[0]:ns[Math.random()*ns.length|0]}
+    else c.to=ns[Math.random()*ns.length|0]||neighbors(c.from)[0];c.prev=c.from}
+  const nx=c.from.x+(c.to.x-c.from.x)*c.t,ny=c.from.y+(c.to.y-c.from.y)*c.t;
+  const lane=6;const dx=c.to.x-c.from.x,dy=c.to.y-c.from.y,l=Math.hypot(dx,dy)||1;
+  c.x=nx-dy/l*lane;c.y=ny+dx/l*lane;c.ang=Math.atan2(dy,dx);
+}
+
+function drawMap(t){
+  cx.fillStyle="#0c0b18";cx.fillRect(0,0,W,H);
+  for(const b of blocks){
+    if(b.kind==="park"){cx.fillStyle="#0f2a1a";cx.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);cx.fillStyle="#1d4a2c";for(let k=0;k<5;k++){cx.beginPath();cx.arc(b.x0+(b.x1-b.x0)*((k*37%100)/100),b.y0+(b.y1-b.y0)*((k*61%100)/100),7,0,7);cx.fill()}}
+    else if(b.kind==="pool"){cx.fillStyle="#141a2c";cx.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);cx.fillStyle="#0a5d73";cx.fillRect(b.x0+8,b.y0+8,b.x1-b.x0-16,b.y1-b.y0-16)}
+    else for(const s of b.bs){
+      cx.fillStyle=`hsl(${245+s.hue*40} 25% ${11+s.hue*6}%)`;cx.fillRect(s.x,s.y,s.w,s.h);
+      cx.fillStyle="#0007";cx.fillRect(s.x+s.w-4,s.y+4,4,s.h-4);
+      const on=Math.sin(t*.6+b.t+s.win*9)>-.2;
+      cx.fillStyle=on?(s.win>.5?"#ff2e8855":"#22e4ff44"):"#ffffff0d";
+      for(let yy=s.y+6;yy<s.y+s.h-6;yy+=9)for(let xx=s.x+5;xx<s.x+s.w-6;xx+=8)if(((xx*7+yy*3)|0)%5)cx.fillRect(xx,yy,3,4);
+    }
+  }
+  cx.fillStyle="#1b1a26";
+  for(const x of cols)cx.fillRect(x-13,0,26,H);for(const y of rows)cx.fillRect(0,y-13,W,26);
+  cx.strokeStyle="#ffd23f55";cx.lineWidth=1.5;cx.setLineDash([8,10]);cx.beginPath();
+  for(const x of cols){cx.moveTo(x,0);cx.lineTo(x,H)}for(const y of rows){cx.moveTo(0,y);cx.lineTo(W,y)}cx.stroke();cx.setLineDash([]);
+  for(const x of cols)for(const y of rows){const g=cx.createRadialGradient(x+16,y-16,0,x+16,y-16,34);g.addColorStop(0,"#ffcf7a30");g.addColorStop(1,"#0000");cx.fillStyle=g;cx.fillRect(x-20,y-50,70,70)}
+}
+function drawCar(c,t,isCop){
+  cx.save();cx.translate(c.x,c.y);cx.rotate(c.ang);
+  const L=c.sport?28:24,Wd=14;
+  cx.fillStyle="#fff3";cx.beginPath();cx.moveTo(L/2,-4);cx.lineTo(L/2+26,-10);cx.lineTo(L/2+26,10);cx.lineTo(L/2,4);cx.fill();
+  if(c.nitro>0){cx.fillStyle=Math.random()<.5?"#22e4ff":"#ff2e88";cx.beginPath();cx.moveTo(-L/2,-3);cx.lineTo(-L/2-10-Math.random()*8,0);cx.lineTo(-L/2,3);cx.fill()}
+  cx.fillStyle="#0008";cx.fillRect(-L/2+2,-Wd/2+2,L,Wd);
+  cx.fillStyle=isCop?"#f4f4f4":c.color;cx.beginPath();cx.roundRect(-L/2,-Wd/2,L,Wd,3);cx.fill();
+  if(isCop){cx.fillStyle="#111";cx.fillRect(-L/2,-Wd/2,5,Wd);const f=Math.sin(t*14)>0;cx.fillStyle=f?"#ff2b2b":"#2b6bff";cx.fillRect(-2,-Wd/2,4,Wd/2);cx.fillStyle=f?"#2b6bff":"#ff2b2b";cx.fillRect(-2,0,4,Wd/2);
+    cx.globalAlpha=.25;cx.fillStyle=f?"#ff2b2b":"#2b6bff";cx.beginPath();cx.arc(0,0,22,0,7);cx.fill();cx.globalAlpha=1}
+  else{cx.fillStyle="#0b1430cc";cx.fillRect(L/2-8,-Wd/2+2,4,Wd-4);cx.fillRect(-L/2+3,-Wd/2+2,3,Wd-4);if(c.sport){cx.fillStyle="#fff9";cx.fillRect(-L/2,-1,L,2)}}
+  cx.restore();
+  if(!isCop){
+    cx.font="800 13px 'Barlow Condensed',sans-serif";cx.textAlign="center";const nm=(c.wanted?"★ ":"")+c.name;
+    const w=cx.measureText(nm).width+10;cx.fillStyle="#000c";cx.beginPath();cx.roundRect(c.x-w/2,c.y-25,w,16,5);cx.fill();
+    cx.fillStyle=c.wanted?"#ffd23f":"#fff";cx.fillText(nm,c.x,c.y-13);
+  }
+}
+function drawHeli(t){
+  if(!heli)return;heli.life-=1/60;if(heli.life<=0){heli=null;return}
+  const tg=cars.get(heli.target);if(tg){heli.x+=(tg.x-heli.x)*.03;heli.y+=(tg.y-60-heli.y)*.03}
+  const g=cx.createRadialGradient(heli.x,heli.y+60,0,heli.x,heli.y+60,55);g.addColorStop(0,"#fff6");g.addColorStop(1,"#fff0");cx.fillStyle=g;cx.beginPath();cx.arc(heli.x,heli.y+60,55,0,7);cx.fill();
+  cx.save();cx.translate(heli.x,heli.y);cx.fillStyle="#0008";cx.beginPath();cx.ellipse(6,40,16,7,0,0,7);cx.fill();
+  cx.fillStyle="#1d2b55";cx.beginPath();cx.ellipse(0,0,14,9,0,0,7);cx.fill();cx.fillRect(-30,-2,20,4);
+  cx.rotate(t*30);cx.fillStyle="#cfd8ff88";cx.fillRect(-30,-2,60,4);cx.fillRect(-2,-30,4,60);cx.restore();
+}
+function drawFx(){
+  for(let i=fx.length-1;i>=0;i--){const p=fx[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.l-=.016;if(p.l<=0){fx.splice(i,1);continue}cx.globalAlpha=Math.min(1,p.l);cx.fillStyle=p.c;cx.fillRect(p.x,p.y,4,4);cx.globalAlpha=1}
+  for(const c of cars.values())if(c.pop>0){c.pop-=.02;cx.strokeStyle=`rgba(255,255,255,${c.pop})`;cx.lineWidth=3;cx.beginPath();cx.arc(c.x,c.y,30*(1-c.pop)+8,0,7);cx.stroke()}
+}
+function boom(x,y,n=60){for(let i=0;i<n;i++){const a=Math.random()*7,s=1+Math.random()*4;fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,l:1+Math.random(),c:COLORS[Math.random()*8|0]})}}
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+  if(W!==cv.clientWidth||H!==cv.clientHeight)layout();
+  drawMap(t);
+  for(const c of cars.values())step(c,dt);
+  for(let i=cops.length-1;i>=0;i--){const k=cops[i];k.life-=dt;const tg=cars.get(k.target);if(k.life<=0||!tg){cops.splice(i,1);continue}step(k,dt,tg)}
+  if(stars>0&&(starT-=dt)<=0){stars--;starT=8;renderHud()}
+  for(const k of cops)drawCar(k,t,true);
+  for(const c of cars.values())drawCar(c,t,false);
+  drawHeli(t);drawFx();
+  requestAnimationFrame(loop);
+}
+
+function feed(t){const d=document.createElement("div");d.textContent=t;$("feed").appendChild(d);while($("feed").children.length>4)$("feed").firstChild.remove();setTimeout(()=>d.remove(),7000)}
+function big(h,p,ms=3200){$("bh").textContent=h;$("bp").textContent=p;$("big").classList.add("on");setTimeout(()=>$("big").classList.remove("on"),ms)}
+function renderHud(){
+  $("cash").textContent="$"+Math.min(cash,GOAL).toLocaleString("de-DE");$("fill").style.width=Math.min(100,cash/GOAL*100)+"%";
+  $("stars").innerHTML="<b>"+"★".repeat(stars)+"</b>"+"★".repeat(5-stars);
+  $("district").textContent=DISTRICTS[district%DISTRICTS.length];
+  const top=[...gifts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3);
+  $("rank").innerHTML="<b>🏆 Bosse</b>"+(top.length?top.map(([n,v],i)=>`<div>${["🥇","🥈","🥉"][i]} ${esc(n)} · ${v}💎</div>`).join(""):"<div>noch keiner</div>");
+}
+function addCash(v){if(coup)return;cash+=v;if(cash>=GOAL)doCoup();renderHud()}
+function doCoup(){
+  coup=true;big("COUP GESCHAFFT!",`${DISTRICTS[district%DISTRICTS.length]} gehört euch 💰`,4000);for(let i=0;i<6;i++)setTimeout(()=>boom(W*Math.random(),H*(.3+Math.random()*.4),80),i*300);
+  setTimeout(()=>{district++;cash=0;cops.length=0;heli=null;seedBlocks();coup=false;renderHud();feed("Neues Viertel: "+DISTRICTS[district%DISTRICTS.length])},5000);
+}
+function join(user){
+  let c=cars.get(user.id);
+  if(!c){if(cars.size>=MAXCARS){const oldest=[...cars.values()].sort((a,b)=>a.seen-b.seen)[0];cars.delete(oldest.id)}
+    c=car({id:user.id,name:(user.name||user.id).slice(0,14),color:COLORS[[...user.id].reduce((a,ch)=>a+ch.charCodeAt(0),0)%COLORS.length],total:0,pop:1});cars.set(user.id,c);feed(`🚗 ${c.name} ist in der Stadt`);addCash(500)}
+  c.seen=performance.now();return c;
+}
+function act(user,kind,dia=0){
+  if(!user||!user.id)return;const c=join(user);
+  if(kind==="like"){c.nitro=2.5;addCash(50)}
+  if(kind==="chat"){c.pop=1;addCash(100)}
+  if(dia>0){
+    c.total+=dia;gifts.set(c.name,(gifts.get(c.name)||0)+dia);addCash(dia*100);boom(c.x,c.y,20+Math.min(dia,80));
+    if(dia>=1&&!c.sport){c.sport=true;feed(`🏎️ ${c.name} fährt jetzt Sportwagen`)}
+    if(dia>=10){c.wanted=true;stars=Math.min(5,stars+1+(dia>=99?2:0));starT=10;for(let i=0;i<Math.min(3,1+(dia/30|0));i++)cops.push(car({target:c.id,life:18,speed:.7}));feed(`🚨 Polizei jagt ${c.name}!`);setTimeout(()=>c.wanted=false,18000)}
+    if(dia>=99){heli={x:c.x,y:c.y-80,target:c.id,life:20};feed(`🚁 Hubschrauber über ${c.name}`)}
+    if(dia>=299){big("MEGA-COUP!",`${c.name} sprengt die Bank 💥`);for(let i=0;i<4;i++)setTimeout(()=>boom(c.x,c.y,100),i*250)}
+  }
+  renderHud();
+}
+
+/* TikTok-Verbindung (Euler Stream, inoffiziell) */
+function findUser(o,d=0){if(!o||typeof o!=="object"||d>4)return null;
+  if(o.uniqueId||o.unique_id||o.nickname){const id=o.uniqueId||o.unique_id||o.userId||o.nickname;return {id:String(id),name:String(o.nickname||id)}}
+  for(const k of ["user","toUser"])if(o[k]){const u=findUser(o[k],d+1);if(u)return u}
+  for(const k in o){const v=o[k];if(v&&typeof v==="object"){const u=findUser(v,d+1);if(u)return u}}return null}
+function num(o,keys,d=0){if(!o||typeof o!=="object"||d>4)return 0;for(const k of keys)if(typeof o[k]==="number"||(typeof o[k]==="string"&&/^\d+$/.test(o[k])))return +o[k];for(const k in o){const v=o[k];if(v&&typeof v==="object"){const n=num(v,keys,d+1);if(n)return n}}return 0}
+function handle(m){
+  const type=String(m.type||m.event||m.method||"").toLowerCase();const data=m.data||m;const u=findUser(data);if(!u)return;
+  if(type.includes("gift")){const gt=num(data,["giftType"]);const end=data.repeatEnd??data.repeat_end;if(gt===1&&end!==true&&end!==1)return;
+    act(u,"gift",(num(data,["diamondCount","diamond_count"])||1)*(num(data,["repeatCount","repeat_count"])||1))}
+  else if(type.includes("like"))act(u,"like");
+  else if(type.includes("chat"))act(u,"chat");
+  else if(type.includes("social")||type.includes("follow")||type.includes("share")||type.includes("member"))act(u,"join");
+}
+function flatten(raw){let m;try{m=JSON.parse(raw)}catch{return[]}if(Array.isArray(m))return m;for(const k of ["messages","events","data"])if(Array.isArray(m[k]))return m[k];return [m]}
+let ws,want="";
+function connect(name){
+  want=name.replace(/^@/,"").trim();if(!want){$("msg").textContent="Bitte deinen TikTok-Namen eingeben.";return}
+  try{localStorage.setItem("nacht-user",want)}catch{}
+  $("msg").textContent="Verbinde …";let opened=false;
+  try{ws=new WebSocket("wss://ws.eulerstream.com?uniqueId="+encodeURIComponent(want))}catch{fail();return}
+  ws.onopen=()=>{opened=true;$("live").textContent="● verbunden";$("live").style.background="#1f8f4e";$("setup").classList.remove("on");peek()};
+  ws.onmessage=e=>{if(typeof e.data==="string")flatten(e.data).forEach(handle)};
+  ws.onerror=()=>{if(!opened)fail()};
+  ws.onclose=e=>{$("live").textContent="offline";$("live").style.background="#000b";
+    if(e.code===4404){$("msg").textContent="Du bist noch nicht live. Starte zuerst dein LIVE, dann nochmal verbinden.";$("setup").classList.add("on")}
+    else if(opened&&want)setTimeout(()=>connect(want),4000);else if(!opened)fail(e.code)};
+}
+function fail(code){$("msg").textContent="Verbindung klappt nicht"+(code?` (Code ${code})`:"")+". Öffne das Spiel über den Link aus dem Chat, nicht in der Claude-Vorschau."}
+try{const s=localStorage.getItem("nacht-user");if(s)$("user").value="@"+s}catch{}
+let ht;function peek(){$("menu").classList.remove("hide");clearTimeout(ht);ht=setTimeout(()=>{if(!$("setup").classList.contains("on")&&!$("hand").classList.contains("on"))$("menu").classList.add("hide")},4000)}
+document.addEventListener("pointerdown",peek);
+async function awake(){try{if(navigator.wakeLock)await navigator.wakeLock.request("screen")}catch{}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")awake()});
+$("go").onclick=()=>{awake();connect($("user").value)};
+$("noconn").onclick=()=>{awake();$("setup").classList.remove("on");peek()};
+$("mSet").onclick=()=>$("setup").classList.add("on");
+$("mHand").onclick=()=>$("hand").classList.add("on");
+$("hclose").onclick=()=>{$("hand").classList.remove("on");peek()};
+const hn=()=>{const n=$("hname").value.trim();return n?{id:"h:"+n.toLowerCase(),name:n}:null};
+$("hc").onclick=()=>act(hn(),"chat");$("hl").onclick=()=>act(hn(),"like");
+document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>act(hn(),"gift",+b.dataset.g));
+layout();renderHud();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
