@@ -112,6 +112,7 @@ html,body{height:100%;background:#05040c;color:#fff;font:600 16px/1.25 "Barlow C
   <p>Zwei Gangs, ROT gegen BLAU, kämpfen um die vier Viertel der Stadt. Jeder Zuschauer fährt als Auto mit. Mit <b>1</b> oder <b>2</b> im Chat wählt man seine Gang. Likes und Geschenke geben der eigenen Gang Kraft. Alle 3 Minuten startet ein Rennen, und der Sieger holt Extra-Punkte für seine Gang.</p>
   <ol><li>Starte in TikTok dein LIVE über <b>Handyspiele</b> und tippe auf „Übertragung starten“.</li><li>Gib hier deinen TikTok-Namen ein und tippe auf „Verbinden“.</li><li>Lass das Spiel offen. Das Menü blendet sich selbst aus.</li></ol>
   <input id="user" placeholder="@dein_tiktok_name" autocapitalize="off" autocomplete="off">
+  <input id="key" placeholder="API-Key von tik.tools (tk_…), nur einmal nötig" autocapitalize="off" autocomplete="off" type="password">
   <div class="btns"><button id="go">Verbinden</button><button class="alt" id="noconn">Ohne Verbindung</button></div>
   <div id="msg"></div>
 </div>
@@ -436,11 +437,12 @@ function handle(m){
   else if(type.includes("social")||type.includes("follow")||type.includes("share")||type.includes("member")){seenV.add(u.id);act(u,"join")}
 }
 let ws,want="";
+function apiKey(){let k=($("key").value||"").trim();const h=location.hash.match(/k=(tk_[a-z0-9]+)/i);if(!k&&h)k=h[1];try{if(k)localStorage.setItem("tt-key",k);else k=localStorage.getItem("tt-key")||""}catch{}return k||"your_api_key"}
 function connect(name){
   want=name.replace(/^@/,"").trim().toLowerCase();if(!want){$("msg").textContent="Bitte deinen TikTok-Namen eingeben.";return}
   try{localStorage.setItem("gang-user",want)}catch{}
   $("msg").textContent="Verbinde …";let opened=false;
-  try{ws=new WebSocket("wss://api.tik.tools?uniqueId="+encodeURIComponent(want)+"&apiKey=your_api_key")}catch{fail();return}
+  try{ws=new WebSocket("wss://api.tik.tools?uniqueId="+encodeURIComponent(want)+"&apiKey="+encodeURIComponent(apiKey()))}catch{fail();return}
   ws.onopen=()=>{opened=true;$("live").textContent="● verbunden";$("live").style.background="#1f8f4e";$("setup").classList.remove("on");peek()};
   ws.onmessage=e=>{if(typeof e.data!=="string")return;let j;try{j=JSON.parse(e.data)}catch{return}
     if(j.event==="roomInfo"){$("live").textContent="● verbunden";return}if(j.event==="streamEnd"){$("live").textContent="LIVE beendet";return}
@@ -451,6 +453,7 @@ function connect(name){
     else if(e.code===4429||e.code===429||/limit|rate/i.test(e.reason||"")){$("msg").textContent="Gratis-Limit erreicht (max. 6 Verbindungen pro Stunde). Neuer Versuch in 10 Minuten …";$("setup").classList.add("on");setTimeout(()=>{if(want)connect(want)},600000)}else if(opened&&want)setTimeout(()=>connect(want),4000);else if(!opened)fail(e.code+(e.reason?" – "+e.reason:""))};
 }
 function fail(code){$("msg").textContent="Verbindung klappt nicht"+(code?` (Code ${code})`:"")+". Prüfe den Namen und ob du live bist."}
+try{const kk=localStorage.getItem("tt-key");if(kk)$("key").value=kk}catch{}
 try{const s=localStorage.getItem("gang-user");if(s)$("user").value="@"+s}catch{}
 
 /* ---------- Bedienung ---------- */

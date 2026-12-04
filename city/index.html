@@ -116,6 +116,7 @@ canvas#map{position:absolute;inset:0;width:100%;height:100%}
     <li>Lass das Spiel offen. Die Menüleiste blendet sich von selbst aus.</li>
   </ol>
   <input id="user" placeholder="@dein_tiktok_name" autocapitalize="off" autocomplete="off">
+  <input id="key" placeholder="API-Key von tik.tools (tk_…), nur einmal nötig" autocapitalize="off" autocomplete="off" type="password">
   <div class="btns"><button id="go">Verbinden</button><button class="alt" id="noconn">Ohne Verbindung</button></div>
   <div id="msg"></div>
 </div>
@@ -316,11 +317,12 @@ function handle(m){
 }
 function flatten(raw){let m;try{m=JSON.parse(raw)}catch{return[]}if(Array.isArray(m))return m;for(const k of ["messages","events","data"])if(Array.isArray(m[k]))return m[k];return [m]}
 let ws,want="";
+function apiKey(){let k=($("key").value||"").trim();const h=location.hash.match(/k=(tk_[a-z0-9]+)/i);if(!k&&h)k=h[1];try{if(k)localStorage.setItem("tt-key",k);else k=localStorage.getItem("tt-key")||""}catch{}return k||"your_api_key"}
 function connect(name){
   want=name.replace(/^@/,"").trim();if(!want){$("msg").textContent="Bitte deinen TikTok-Namen eingeben.";return}
   try{localStorage.setItem("nacht-user",want)}catch{}
   $("msg").textContent="Verbinde …";let opened=false;
-  try{ws=new WebSocket("wss://api.tik.tools?uniqueId="+encodeURIComponent(want)+"&apiKey=your_api_key")}catch{fail();return}
+  try{ws=new WebSocket("wss://api.tik.tools?uniqueId="+encodeURIComponent(want)+"&apiKey="+encodeURIComponent(apiKey()))}catch{fail();return}
   ws.onopen=()=>{opened=true;$("live").textContent="● verbunden";$("live").style.background="#1f8f4e";$("setup").classList.remove("on");peek()};
   ws.onmessage=e=>{if(typeof e.data!=="string")return;let j;try{j=JSON.parse(e.data)}catch{return}if(j.event==="roomInfo"){$("live").textContent="● verbunden";return}if(j.event==="streamEnd"){$("live").textContent="LIVE beendet";return}flatten(e.data).forEach(handle)};
   ws.onerror=()=>{if(!opened)fail()};
@@ -329,6 +331,7 @@ function connect(name){
     else if(e.code===4429||e.code===429||/limit|rate/i.test(e.reason||"")){$("msg").textContent="Gratis-Limit erreicht (max. 6 Verbindungen pro Stunde). Neuer Versuch in 10 Minuten …";$("setup").classList.add("on");setTimeout(()=>{if(want)connect(want)},600000)}else if(opened&&want)setTimeout(()=>connect(want),4000);else if(!opened)fail(e.code+(e.reason?" – "+e.reason:""))};
 }
 function fail(code){$("msg").textContent="Verbindung klappt nicht"+(code?` (Code ${code})`:"")+". Öffne das Spiel über den Link aus dem Chat, nicht in der Claude-Vorschau."}
+try{const kk=localStorage.getItem("tt-key");if(kk)$("key").value=kk}catch{}
 try{const s=localStorage.getItem("nacht-user");if(s)$("user").value="@"+s}catch{}
 let ht;function peek(){$("menu").classList.remove("hide");clearTimeout(ht);ht=setTimeout(()=>{if(!$("setup").classList.contains("on")&&!$("hand").classList.contains("on"))$("menu").classList.add("hide")},4000)}
 document.addEventListener("pointerdown",()=>{peek();audio();if(AC&&AC.state==="suspended")AC.resume()});
