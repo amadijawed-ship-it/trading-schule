@@ -40,10 +40,10 @@ canvas#map{position:absolute;inset:0;width:100%;height:100%}
 .bar{height:10px;background:#000a;border:2px solid #000;border-radius:6px;margin-top:6px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cash),#e8ff6a);transition:width .5s}
 .district{margin-top:8px;font:18px "Bungee";color:var(--cyan);text-shadow:0 0 12px var(--cyan),0 2px 0 #000}
-.feed{position:absolute;left:10px;bottom:calc(env(safe-area-inset-bottom) + 118px);width:62%;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+.feed{position:absolute;left:10px;bottom:calc(env(safe-area-inset-bottom) + 178px);width:62%;display:flex;flex-direction:column;gap:4px;pointer-events:none}
 .feed div{background:#000b;border-left:4px solid var(--pink);padding:3px 8px;font-size:16px;border-radius:4px;animation:slide .35s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes slide{from{transform:translateX(-110%)}}
-.rules{position:absolute;left:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);background:#000c;border:2px solid #222;border-radius:10px;padding:6px 10px;font-size:15px;line-height:1.3;pointer-events:none}
+.rules{position:absolute;left:10px;max-width:56%;bottom:calc(env(safe-area-inset-bottom) + 10px);background:#000c;border:2px solid #222;border-radius:10px;padding:6px 10px;font-size:15px;line-height:1.3;pointer-events:none}
 .rules b{color:var(--cyan)}
 .rank{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);background:#000c;border:2px solid #222;border-radius:10px;padding:6px 10px;font-size:15px;line-height:1.3;max-width:42%;pointer-events:none}
 .rank div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -54,14 +54,14 @@ canvas#map{position:absolute;inset:0;width:100%;height:100%}
 </style>
 <div class="hud">
   <div class="top">
-    <div><div class="cash" id="cash">$0</div><div class="goal" id="goal">Coup-Ziel: $50.000</div></div>
+    <div><div class="cash" id="cash">$0</div><div class="goal" id="goal">Coup-Ziel: $200.000</div></div>
     <div class="stars" id="stars">★★★★★</div>
   </div>
   <div class="bar"><i id="fill"></i></div>
   <div class="district" id="district">DOWNTOWN</div>
 </div>
 <div class="feed" id="feed"></div>
-<div class="rules"><div>💬 Kommentar = Auto</div><div>❤️ Like = Nitro</div><div><b>💎 1+</b> Sportwagen</div><div><b>💎 10+</b> Polizei-Jagd ★</div><div><b>💎 99+</b> Hubschrauber</div><div><b>💎 299+</b> Mega-Coup</div></div>
+<div class="rules"><div>💬 = Auto · ❤️ = Nitro</div><div><b>Rose</b> Sportwagen</div><div><b>Rosa / Strauß</b> Turbo-Tuning</div><div><b>Donut</b> Polizei-Jagd ★</div><div><b>Hut / Handherz</b> Hubschrauber</div><div><b>Geldpistole</b> Geldregen 💵</div><div><b>Galaxie</b> Bank sprengen 💥</div><div><b>Pool-DJ / Waltauchen</b> Stadt-Party</div></div>
 <div class="rank" id="rank"><b>🏆 Bosse</b><div>noch keiner</div></div>
 <div class="big" id="big"><div><h2 id="bh"></h2><p id="bp"></p></div></div>
 
@@ -87,7 +87,7 @@ canvas#map{position:absolute;inset:0;width:100%;height:100%}
 
 <div class="panel on" id="setup">
   <h2>Nachtstadt LIVE</h2>
-  <p>Jeder Zuschauer fährt als eigenes Auto durch die Stadt. Likes geben Nitro, Geschenke bringen Sportwagen, Polizei-Jagden und Hubschrauber. Jede Aktion füllt die Coup-Kasse. Ist sie voll, ist der Coup geschafft und es geht ins nächste Viertel.</p>
+  <p>Jeder Zuschauer fährt als eigenes Auto durch die Stadt. Likes geben Nitro. Jedes Geschenk hat seine eigene Aktion: Rose = Sportwagen, Donut = Polizei-Jagd, Hut = Hubschrauber, Geldpistole = Geldregen, Galaxie = Bank sprengen, Pool-DJ = Stadt-Party. Jede Aktion füllt die Coup-Kasse. Ist sie voll, ist der Coup geschafft und es geht ins nächste Viertel.</p>
   <ol>
     <li>Starte in TikTok dein LIVE über <b>Handyspiele</b>.</li>
     <li>Gib hier deinen TikTok-Namen ein und tippe auf „Verbinden“.</li>
@@ -100,7 +100,7 @@ canvas#map{position:absolute;inset:0;width:100%;height:100%}
 <div class="panel" id="hand">
   <h2>Spieler eintragen</h2>
   <input id="hname" placeholder="Name aus dem Chat">
-  <div class="btns"><button id="hc">Auto</button><button class="alt" id="hl">❤️</button><button class="alt" data-g="1">💎1</button><button class="alt" data-g="10">💎10</button><button class="alt" data-g="99">💎99</button><button class="alt" data-g="299">💎299</button><button class="alt" id="hclose">✕</button></div>
+  <div class="btns"><button id="hc">Auto</button><button class="alt" id="hl">❤️</button><button class="alt" data-g="1">Rose</button><button class="alt" data-g="10">Rosa</button><button class="alt" data-g="30">Donut</button><button class="alt" data-g="99">Hut</button><button class="alt" data-g="500">Geldpistole</button><button class="alt" data-g="1000">Galaxie</button><button class="alt" data-g="2500">Pool-DJ</button><button class="alt" id="hclose">✕</button></div>
 </div>
 </div>
 
@@ -108,11 +108,11 @@ canvas#map{position:absolute;inset:0;width:100%;height:100%}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const GOAL=50000,MAXCARS=50;
+const GOAL=200000,MAXCARS=50;
 const DISTRICTS=["DOWNTOWN","HAFENVIERTEL","NEON STRIP","VILLENHÜGEL","INDUSTRIEPARK","STRANDPROMENADE"];
 const COLORS=["#ff2e88","#22e4ff","#ffd23f","#7dff6a","#b46bff","#ff8a3d","#ffffff","#ff4b4b"];
 const cv=$("map"),cx=cv.getContext("2d");
-let W=0,H=0,DPR=1,cols=[],rows=[],blocks=[],district=0,cash=0,stars=0,starT=0,heli=null,coup=false;
+let rain=0,party=0,W=0,H=0,DPR=1,cols=[],rows=[],blocks=[],district=0,cash=0,stars=0,starT=0,heli=null,coup=false;
 const cars=new Map(),cops=[],gifts=new Map(),fx=[];
 
 function layout(){
@@ -209,6 +209,8 @@ function loop(now){
   for(const k of cops)drawCar(k,t,true);
   for(const c of cars.values())drawCar(c,t,false);
   drawHeli(t);drawFx();
+  if(rain>0){rain-=dt;for(let i=0;i<3;i++)fx.push({x:Math.random()*W,y:-10,vx:(Math.random()-.5),vy:2+Math.random()*2,l:2.5,c:"#7dff6a"})}
+  if(party>0){party-=dt;cx.fillStyle=`hsla(${(t*200)%360},100%,60%,.16)`;cx.fillRect(0,0,W,H)}
   requestAnimationFrame(loop);
 }
 
@@ -237,11 +239,15 @@ function act(user,kind,dia=0){
   if(kind==="like"){c.nitro=2.5;addCash(50)}
   if(kind==="chat"){c.pop=1;addCash(100)}
   if(dia>0){
-    c.total+=dia;gifts.set(c.name,(gifts.get(c.name)||0)+dia);addCash(dia*100);boom(c.x,c.y,20+Math.min(dia,80));
-    if(dia>=1&&!c.sport){c.sport=true;feed(`🏎️ ${c.name} fährt jetzt Sportwagen`)}
-    if(dia>=10){c.wanted=true;stars=Math.min(5,stars+1+(dia>=99?2:0));starT=10;for(let i=0;i<Math.min(3,1+(dia/30|0));i++)cops.push(car({target:c.id,life:18,speed:.7}));feed(`🚨 Polizei jagt ${c.name}!`);setTimeout(()=>c.wanted=false,18000)}
-    if(dia>=99){heli={x:c.x,y:c.y-80,target:c.id,life:20};feed(`🚁 Hubschrauber über ${c.name}`)}
-    if(dia>=299){big("MEGA-COUP!",`${c.name} sprengt die Bank 💥`);for(let i=0;i<4;i++)setTimeout(()=>boom(c.x,c.y,100),i*250)}
+    const each=Math.max(1,c.lastEach||dia);
+    c.total+=dia;gifts.set(c.name,(gifts.get(c.name)||0)+dia);addCash(dia*50);boom(c.x,c.y,20+Math.min(dia,80));
+    if(!c.sport){c.sport=true;feed(`🏎️ ${c.name} fährt jetzt Sportwagen`)}
+    if(each>=10&&each<30){c.speed=Math.min(1.3,c.speed+.2);c.nitro=4;feed(`🔧 Turbo-Tuning für ${c.name}`)}
+    if(each>=30){c.wanted=true;stars=Math.min(5,stars+(each>=99?3:1));starT=10;for(let i=0;i<(each>=99?3:2);i++)cops.push(car({target:c.id,life:18,speed:.75}));feed(`🚨 Polizei jagt ${c.name}!`);setTimeout(()=>c.wanted=false,18000)}
+    if(each>=99){heli={x:c.x,y:c.y-80,target:c.id,life:20};feed(`🚁 Hubschrauber über ${c.name}`)}
+    if(each>=500&&each<1000){rain=6;addCash(5000);big("GELDREGEN!",`${c.name} lässt es regnen 💵`)}
+    if(each>=1000&&each<2000){big("BANK GESPRENGT!",`${c.name} knackt den Tresor 💥`);addCash(10000);for(let i=0;i<4;i++)setTimeout(()=>boom(c.x,c.y,100),i*250)}
+    if(each>=2000){party=10;for(const o of cars.values())o.nitro=6;big("STADT-PARTY!",`${c.name} schmeißt eine Party 🎉`);addCash(20000)}
   }
   renderHud();
 }
@@ -255,7 +261,7 @@ function num(o,keys,d=0){if(!o||typeof o!=="object"||d>4)return 0;for(const k of
 function handle(m){
   const type=String(m.type||m.event||m.method||"").toLowerCase();const data=m.data||m;const u=findUser(data);if(!u)return;
   if(type.includes("gift")){const gt=num(data,["giftType"]);const end=data.repeatEnd??data.repeat_end;if(gt===1&&end!==true&&end!==1)return;
-    act(u,"gift",(num(data,["diamondCount","diamond_count"])||1)*(num(data,["repeatCount","repeat_count"])||1))}
+    const each=num(data,["diamondCount","diamond_count"])||1;const cc=join(u);cc.lastEach=each;act(u,"gift",each*(num(data,["repeatCount","repeat_count"])||1))}
   else if(type.includes("like"))act(u,"like");
   else if(type.includes("chat"))act(u,"chat");
   else if(type.includes("social")||type.includes("follow")||type.includes("share")||type.includes("member"))act(u,"join");
@@ -287,7 +293,7 @@ $("mHand").onclick=()=>$("hand").classList.add("on");
 $("hclose").onclick=()=>{$("hand").classList.remove("on");peek()};
 const hn=()=>{const n=$("hname").value.trim();return n?{id:"h:"+n.toLowerCase(),name:n}:null};
 $("hc").onclick=()=>act(hn(),"chat");$("hl").onclick=()=>act(hn(),"like");
-document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>act(hn(),"gift",+b.dataset.g));
+document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const u=hn();if(!u)return;join(u).lastEach=+b.dataset.g;act(u,"gift",+b.dataset.g)});
 layout();renderHud();requestAnimationFrame(loop);
 }
 </script>
