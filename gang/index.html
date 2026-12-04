@@ -39,7 +39,7 @@ html,body{height:100%;background:#05040c;color:#fff;font:600 16px/1.25 "Barlow C
 .feed div{background:#000b;border-left:4px solid var(--gold);padding:3px 8px;font-size:16px;border-radius:4px;animation:sl .35s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .feed div.r{border-color:var(--red)}.feed div.b{border-color:var(--blue)}
 @keyframes sl{from{transform:translateX(-110%)}}
-.help{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);background:#000c;border:2px solid #222;border-radius:12px;padding:6px 10px;font-size:17px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.help{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);background:#000c;border:2px solid #222;border-radius:12px;padding:6px 8px;font-size:15px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .help b{color:var(--gold)}
 .race{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 172px);background:#000c;border:2px solid var(--gold);border-radius:12px;padding:6px 10px;font-size:16px;min-width:44%;display:none}
 .race.on{display:block}.race h4{font:15px "Bungee";color:var(--gold)}
@@ -83,9 +83,9 @@ html,body{height:100%;background:#05040c;color:#fff;font:600 16px/1.25 "Barlow C
 <div id="load">STADT LÄDT …</div>
 <div class="hud">
   <div class="score">
-    <div class="team tr"><span id="tnr">ROT</span> <span id="sr">2</span><small id="nr">0 Mitglieder</small></div>
+    <div class="team tr"><span id="tnr">ROT</span><small><span id="sr">2</span> Viertel · <span id="nr">0</span></small></div>
     <div class="vs">VS</div>
-    <div class="team tb"><span id="tnb">BLAU</span> <span id="sb">2</span><small id="nb">0 Mitglieder</small></div>
+    <div class="team tb"><span id="tnb">BLAU</span><small><span id="sb">2</span> Viertel · <span id="nb">0</span></small></div>
   </div>
   <div class="war"><div class="lbl" id="wl">KAMPF UM: HAFEN</div><div class="tug"><i id="tug" style="width:50%"></i><b></b></div><div class="timer" id="votes">Ziel wählen: A 0 · B 0 · C 0 · D 0</div><div class="timer" id="wt">Nächstes Rennen in 3:00</div></div>
   <div class="race" id="race"><h4>🏁 RENNEN</h4><div id="rl"></div></div>
@@ -290,7 +290,7 @@ function removeP(p){scene.remove(p.mesh);players.delete(p.id);count[p.team]--}
 const owner=["r","b","r","b"];let contest=Math.random()*4|0,tug=50,warClock=ROUND;
 function renderScore(){
   $("sr").textContent=owner.filter(o=>o==="r").length;$("sb").textContent=owner.filter(o=>o==="b").length;
-  $("nr").textContent=count.r+" Mitglieder";$("nb").textContent=count.b+" Mitglieder";
+  $("nr").textContent=count.r+" Spieler";$("nb").textContent=count.b+" Spieler";
   $("wl").textContent="KAMPF UM: "+DIST[contest];$("tug").style.width=tug+"%";
   owner.forEach((o,q)=>{const c=TC(o);distTiles[q].material.color.setHex(c);beacons[q].material.color.setHex(c)});
 }
