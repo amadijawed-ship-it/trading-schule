@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Länder-Battle LIVE</title>
+<title>Hood-Battle LIVE</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -108,10 +108,10 @@ html,body{height:100%;background:#05040c;color:#fff;font:600 16px/1.25 "Barlow C
 <div class="menu" id="menu"><button id="mSet">⚙︎</button><button id="mHand">＋ Spieler</button><button id="mMus">🔊 Musik</button><span id="live">offline</span></div>
 </div>
 <div class="panel on" id="setup">
-  <h2>Länder-Battle LIVE</h2>
-  <p>Zwei Länder kämpfen um die vier Viertel der Stadt. Jeder Zuschauer fährt als Auto mit. Mit <b>1</b> oder <b>2</b> (oder dem Ländernamen) wählt man sein Land. Mit <b>A, B, C oder D</b> stimmt man ab, welches Viertel als Nächstes angegriffen wird. <b>„Angriff“</b> im Chat schickt alle Autos an die Front. Wer <b>folgt</b>, schickt Verstärkung. Likes und Geschenke geben dem eigenen Land Kraft. Alle 3 Minuten startet ein Rennen.</p>
+  <h2>Hood-Battle LIVE</h2>
+  <p>Zwei Städte kämpfen um die vier Viertel der Hood. Jeder Zuschauer fährt als Auto mit. Mit <b>1</b> oder <b>2</b> (oder dem Stadtnamen) wählt man seine Seite. Mit <b>A, B, C oder D</b> stimmt man ab, welches Viertel als Nächstes angegriffen wird. <b>„Angriff“</b> im Chat schickt alle Autos an die Front. Wer <b>folgt</b>, schickt Verstärkung. Likes und Geschenke geben der eigenen Stadt Kraft. Alle 3 Minuten startet ein Rennen.</p>
   <ol><li>Starte in TikTok dein LIVE über <b>Handyspiele</b> und tippe auf „Übertragung starten“.</li><li>Gib hier deinen TikTok-Namen ein und tippe auf „Verbinden“.</li><li>Lass das Spiel offen. Das Menü blendet sich selbst aus.</li></ol>
-  <div style="display:flex;gap:6px"><input id="land1" placeholder="Land 1: Deutschland" autocomplete="off"><input id="land2" placeholder="Land 2: Afghanistan" autocomplete="off"></div>
+  <div style="display:flex;gap:6px"><input id="land1" placeholder="Stadt 1: Los Angeles" autocomplete="off"><input id="land2" placeholder="Stadt 2: Rio de Janeiro" autocomplete="off"></div>
   <input id="user" placeholder="@dein_tiktok_name" autocapitalize="off" autocomplete="off">
   <input id="key" placeholder="API-Key von tik.tools (tk_…), nur einmal nötig" autocapitalize="off" autocomplete="off" type="password">
   <div class="btns"><button id="go">Verbinden</button><button class="alt" id="noconn">Ohne Verbindung</button></div>
@@ -133,8 +133,8 @@ const $=id=>document.getElementById(id);
 const N=6,BL=18,RD=13,STEP=BL+RD,SIZE=N*STEP+RD,HALF=SIZE/2;   // 6x6 Blöcke
 const DIST=["A · HAFEN","B · BLOCK 7","C · OST-SIEDLUNG","D · BAHNHOF"];
 const GOLD=0xffd23f;
-const COUNTRIES={"deutschland":["🇩🇪","#ffcc00"],"afghanistan":["🇦🇫","#1fa34a"],"türkei":["🇹🇷","#e30a17"],"iran":["🇮🇷","#239f40"],"syrien":["🇸🇾","#ce1126"],"irak":["🇮🇶","#ce1126"],"marokko":["🇲🇦","#c1272d"],"algerien":["🇩🇿","#006233"],"tunesien":["🇹🇳","#e70013"],"ägypten":["🇪🇬","#ce1126"],"pakistan":["🇵🇰","#01411c"],"indien":["🇮🇳","#ff9933"],"polen":["🇵🇱","#dc143c"],"russland":["🇷🇺","#0039a6"],"ukraine":["🇺🇦","#0057b7"],"italien":["🇮🇹","#009246"],"frankreich":["🇫🇷","#0055a4"],"spanien":["🇪🇸","#c60b1e"],"england":["🏴","#cf142b"],"usa":["🇺🇸","#3c3b6e"],"brasilien":["🇧🇷","#009c3b"],"albanien":["🇦🇱","#e41e20"],"kosovo":["🇽🇰","#244aa5"],"serbien":["🇷🇸","#c6363c"],"bosnien":["🇧🇦","#002395"],"kroatien":["🇭🇷","#ff0000"],"rumänien":["🇷🇴","#002b7f"],"bulgarien":["🇧🇬","#00966e"],"griechenland":["🇬🇷","#0d5eaf"],"libanon":["🇱🇧","#ed1c24"],"palästina":["🇵🇸","#007a3d"],"saudi-arabien":["🇸🇦","#006c35"],"österreich":["🇦🇹","#ed2939"],"schweiz":["🇨🇭","#ff0000"],"niederlande":["🇳🇱","#ff7f00"],"portugal":["🇵🇹","#006600"],"nigeria":["🇳🇬","#008751"],"ghana":["🇬🇭","#006b3f"],"tadschikistan":["🇹🇯","#006600"],"usbekistan":["🇺🇿","#1eb53a"]};
-const TEAM={r:{name:"DEUTSCHLAND",flag:"🇩🇪",hex:"#ffcc00"},b:{name:"AFGHANISTAN",flag:"🇦🇫",hex:"#1fa34a"}};
+const COUNTRIES={"los angeles":["🇺🇸","#8a3ffc"],"la":["🇺🇸","#8a3ffc"],"chicago":["🇺🇸","#c8102e"],"new york":["🇺🇸","#ff6a00"],"rio de janeiro":["🇧🇷","#00b140"],"rio":["🇧🇷","#00b140"],"são paulo":["🇧🇷","#00b140"],"medellín":["🇨🇴","#fcd116"],"medellin":["🇨🇴","#fcd116"],"mexiko-stadt":["🇲🇽","#006847"],"tijuana":["🇲🇽","#006847"],"kapstadt":["🇿🇦","#007a4d"],"johannesburg":["🇿🇦","#007a4d"],"london":["🇬🇧","#cf142b"],"marseille":["🇫🇷","#0055a4"],"neapel":["🇮🇹","#009246"],"berlin":["🇩🇪","#ffcc00"],"hamburg":["🇩🇪","#ffcc00"],"kabul":["🇦🇫","#1fa34a"],"istanbul":["🇹🇷","#e30a17"],"paris":["🇫🇷","#0055a4"],"amsterdam":["🇳🇱","#ff7f00"],"stockholm":["🇸🇪","#006aa7"],"detroit":["🇺🇸","#0076b6"],"atlanta":["🇺🇸","#e03a3e"],"houston":["🇺🇸","#002d62"],"deutschland":["🇩🇪","#ffcc00"],"afghanistan":["🇦🇫","#1fa34a"],"türkei":["🇹🇷","#e30a17"],"iran":["🇮🇷","#239f40"],"syrien":["🇸🇾","#ce1126"],"irak":["🇮🇶","#ce1126"],"marokko":["🇲🇦","#c1272d"],"algerien":["🇩🇿","#006233"],"tunesien":["🇹🇳","#e70013"],"ägypten":["🇪🇬","#ce1126"],"pakistan":["🇵🇰","#01411c"],"indien":["🇮🇳","#ff9933"],"polen":["🇵🇱","#dc143c"],"russland":["🇷🇺","#0039a6"],"ukraine":["🇺🇦","#0057b7"],"italien":["🇮🇹","#009246"],"frankreich":["🇫🇷","#0055a4"],"spanien":["🇪🇸","#c60b1e"],"england":["🏴","#cf142b"],"usa":["🇺🇸","#3c3b6e"],"brasilien":["🇧🇷","#009c3b"],"albanien":["🇦🇱","#e41e20"],"kosovo":["🇽🇰","#244aa5"],"serbien":["🇷🇸","#c6363c"],"bosnien":["🇧🇦","#002395"],"kroatien":["🇭🇷","#ff0000"],"rumänien":["🇷🇴","#002b7f"],"bulgarien":["🇧🇬","#00966e"],"griechenland":["🇬🇷","#0d5eaf"],"libanon":["🇱🇧","#ed1c24"],"palästina":["🇵🇸","#007a3d"],"saudi-arabien":["🇸🇦","#006c35"],"österreich":["🇦🇹","#ed2939"],"schweiz":["🇨🇭","#ff0000"],"niederlande":["🇳🇱","#ff7f00"],"portugal":["🇵🇹","#006600"],"nigeria":["🇳🇬","#008751"],"ghana":["🇬🇭","#006b3f"],"tadschikistan":["🇹🇯","#006600"],"usbekistan":["🇺🇿","#1eb53a"]};
+const TEAM={r:{name:"LOS ANGELES",flag:"🇺🇸",hex:"#8a3ffc"},b:{name:"RIO DE JANEIRO",flag:"🇧🇷",hex:"#00b140"}};
 const TC=t=>new THREE.Color(TEAM[t].hex).getHex(),TN=t=>TEAM[t].flag+" "+TEAM[t].name;
 const ROUND=180; // Sekunden bis zum Rennen
 const renderer=new THREE.WebGLRenderer({canvas:$("gl"),antialias:true,powerPreference:"high-performance"});
@@ -328,11 +328,11 @@ function renderScore(){
   owner.forEach((o,q)=>{const c=TC(o);distTiles[q].material.color.setHex(c);beacons[q].material.color.setHex(c)});
 }
 function setTeams(a,b){const mk=(n,fb,def)=>{n=(n||"").trim()||def;const c=COUNTRIES[n.toLowerCase()];return{name:n.toUpperCase(),flag:c?c[0]:"🏳️",hex:c?c[1]:fb}};
-  TEAM.r=mk(a,"#ff3a4c","Deutschland");TEAM.b=mk(b,"#2f8bff","Afghanistan");
+  TEAM.r=mk(a,"#ff3a4c","Los Angeles");TEAM.b=mk(b,"#2f8bff","Rio de Janeiro");
   const ca=new THREE.Color(TEAM.r.hex),cb=new THREE.Color(TEAM.b.hex);if(Math.abs(ca.r-cb.r)+Math.abs(ca.g-cb.g)+Math.abs(ca.b-cb.b)<.6)TEAM.b.hex=TEAM.r.hex==="#2f8bff"?"#ff3a4c":"#2f8bff";
   document.documentElement.style.setProperty("--red",TEAM.r.hex);document.documentElement.style.setProperty("--blue",TEAM.b.hex);
   $("tnr").textContent=TN("r");$("tnb").textContent=TN("b");$("helpr").textContent=TEAM.r.flag;$("helpb").textContent=TEAM.b.flag;
-  try{localStorage.setItem("gang-lands",JSON.stringify([a||"",b||""]))}catch{}
+  try{localStorage.setItem("hood-cities",JSON.stringify([a||"",b||""]))}catch{}
   for(const p of players.values()){scene.remove(p.mesh);makeMesh(p)}renderScore()}
 const votes=[0,0,0,0];let frontRush=0;
 function renderVotes(){$("votes").textContent="Nächstes Ziel: "+["A","B","C","D"].map((l,q)=>l+" "+votes[q]+(q===contest?"⚔":"")).join(" · ")}
@@ -420,7 +420,7 @@ function loop(now){
   secAcc+=dt;if(secAcc>=1){secAcc=0;if(frontRush>0)frontRush--;if(!raceOn&&votes.some((v,q)=>q!==contest&&v>=5)){const c=nextTarget();contest=c;tug=50;renderScore();renderVotes();big("⚔️ NEUE FRONT!",DIST[c]+" – die Zuschauer haben entschieden",2600);sfx("siren")}if(!raceOn){warClock--;if(warClock<=0)startRace();$("wt").textContent=raceOn?"RENNEN LÄUFT":`Nächstes Rennen in ${Math.floor(warClock/60)}:${String(warClock%60).padStart(2,"0")}`}}
   updateCam(dt);renderer.render(scene,camera);requestAnimationFrame(loop);
 }
-$("load").remove();setInterval(updateBots,3000);try{const L=JSON.parse(localStorage.getItem("gang-lands")||"[]");if(L[0])$("land1").value=L[0];if(L[1])$("land2").value=L[1]}catch{}setTeams($("land1").value,$("land2").value);renderVotes();requestAnimationFrame(loop);
+$("load").remove();setInterval(updateBots,3000);try{const L=JSON.parse(localStorage.getItem("hood-cities")||"[]");if(L[0])$("land1").value=L[0];if(L[1])$("land2").value=L[1]}catch{}setTeams($("land1").value,$("land2").value);renderVotes();requestAnimationFrame(loop);
 
 /* ---------- HUD ---------- */
 function feed(text,team){const d=document.createElement("div");d.textContent=text;if(team)d.className=team;$("feed").appendChild(d);while($("feed").children.length>4)$("feed").firstChild.remove();setTimeout(()=>d.remove(),7000)}
@@ -431,7 +431,7 @@ let pt;function pop(e,n,a){$("pe").textContent=e;$("pn").textContent=n;$("pa").t
 function act(user,kind,dia=0,text=""){
   if(!user||!user.id)return;
   let team=null;const tx=String(text).trim().toLowerCase();
-  if(kind==="chat"){if(/^1\b/.test(tx)||tx.startsWith(TEAM.r.name.toLowerCase())||tx.includes(TEAM.r.flag))team="r";else if(/^2\b/.test(tx)||tx.startsWith(TEAM.b.name.toLowerCase())||tx.includes(TEAM.b.flag))team="b"}
+  if(kind==="chat"){if(/^1\b/.test(tx)||(tx.startsWith(TEAM.r.name.toLowerCase())||tx.startsWith(TEAM.r.name.toLowerCase().split(" ")[0])||(TEAM.r.name==="LOS ANGELES"&&/^la\b/.test(tx)))||tx.includes(TEAM.r.flag))team="r";else if(/^2\b/.test(tx)||(tx.startsWith(TEAM.b.name.toLowerCase())||tx.startsWith(TEAM.b.name.toLowerCase().split(" ")[0]))||tx.includes(TEAM.b.flag))team="b"}
   const p=join(user,team);
   if(kind==="chat"){power(p.team,1.5);sfx("horn");
     const m=tx.match(/^([abcd])\b/)||tx.match(/\b(hafen|downtown|neon|villa|villen)/);if(m){const k=m[1];vote({a:0,b:1,c:2,d:3,hafen:0,block:1,ost:2,siedlung:2,bahnhof:3}[k],p)}
@@ -501,10 +501,10 @@ function hostLines(){
   const r=owner.filter(o=>o==="r").length,b=4-r,lead=r>b?TEAM.r.name+" führt mit "+r+" Vierteln":b>r?TEAM.b.name+" führt mit "+b+" Vierteln":"Es steht unentschieden, zwei zu zwei";
   const top=[...players.values()].sort((a,b)=>b.pts-a.pts)[0];
   return[
-    "Yo, hier spricht der Boss! Willkommen zum Länder-Battle: "+TEAM.r.name+" gegen "+TEAM.b.name+".",
+    "Yo, hier spricht der Boss! Willkommen zum Hood-Battle: "+TEAM.r.name+" gegen "+TEAM.b.name+".",
     lead+". "+(top?top.name+" ist gerade der aktivste Spieler.":"Wer holt sich die Stadt?"),
     "Schreib eins für "+TEAM.r.name+" oder zwei für "+TEAM.b.name+". Mit A, B, C oder D bestimmst du, welches Viertel angegriffen wird. Schreib Angriff, und alle fahren an die Front. Wer folgt, schickt Verstärkung.",
-    "Jeder Like gibt deinem Land Kraft und deinem Auto Nitro.",
+    "Jeder Like gibt deiner Stadt Kraft und deinem Auto Nitro.",
     "Eine Rose macht dein Auto zum Sportwagen. Ein Donut hetzt dir die Polizei auf den Hals.",
     "Mit dem Hut kommt der Hubschrauber. Die Geldpistole lässt es Geld regnen.",
     "Die Galaxie wirft eine Bombe auf das umkämpfte Viertel. Und mit dem Pool-DJ feiert die ganze Stadt.",
