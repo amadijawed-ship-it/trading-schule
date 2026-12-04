@@ -434,7 +434,7 @@ function act(user,kind,dia=0,text=""){
   if(kind==="chat"){if(/^1\b/.test(tx)||(tx.startsWith(TEAM.r.name.toLowerCase())||tx.startsWith(TEAM.r.name.toLowerCase().split(" ")[0])||(TEAM.r.name==="LOS ANGELES"&&/^la\b/.test(tx)))||tx.includes(TEAM.r.flag))team="r";else if(/^2\b/.test(tx)||(tx.startsWith(TEAM.b.name.toLowerCase())||tx.startsWith(TEAM.b.name.toLowerCase().split(" ")[0]))||tx.includes(TEAM.b.flag))team="b"}
   const p=join(user,team);
   if(kind==="chat"){power(p.team,1.5);sfx("horn");
-    const m=tx.match(/^([abcd])\b/)||tx.match(/\b(hafen|downtown|neon|villa|villen)/);if(m){const k=m[1];vote({a:0,b:1,c:2,d:3,hafen:0,block:1,ost:2,siedlung:2,bahnhof:3}[k],p)}
+    const m=tx.match(/^([abcd])\b/)||tx.match(/\b(hafen|block|ost|siedlung|bahnhof)/);if(m){const k=m[1];vote({a:0,b:1,c:2,d:3,hafen:0,block:1,ost:2,siedlung:2,bahnhof:3}[k],p)}
     if(/\b(angriff|attacke?|krieg)\b/.test(tx)){frontRush=20;power(p.team,2);feed(`📣 ${p.name}: ALLE AN DIE FRONT!`,p.team)}}
   if(kind==="follow"){power(p.team,10);p.pts+=10;pop(TEAM[p.team].flag,p.name,"VERSTÄRKUNG!");sfx("siren");show(p,4);
     for(let i=0;i<3;i++){const c=spawn({speed:1.1,nitro:3,team:p.team,mesh:makeCar(TC(p.team))},quadNode(contest));c.life=25;scene.add(c.mesh);reinf.push(c)}}
