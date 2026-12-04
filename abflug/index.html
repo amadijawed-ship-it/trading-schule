@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Abflug LIVE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE verspielt, warm, wie ein Handyspiel
+   IDEA Abflughalle: Anzeigetafel, Gate, Flugzeug vor Abendhimmel
+   PICTURE Szene mit Stadt, Flugzeug, Wartebereich voller Zuschauer-Passagiere
+   COLOUR Abendhimmel violett-pfirsich, Tafel nachtblau, Akzent gelb
+   TYPE Baloo 2 + Share Tech Mono für die Tafel */
+:root{color-scheme:dark;--sky1:#5b4b9a;--sky2:#f2a98b;--board:#141a3a;--gold:#ffd23f;--ink:#fff;--floor:#e9e2f4;--seat:#8a5fc0}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html,body{height:100%;background:#0b0d1f;color:var(--ink);font:16px/1.3 "Baloo 2",system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{position:relative;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);overflow:hidden}
+</style>
+</head>
+<body>
+<div id="app">
+<style>
+.board{margin:58px 10px 0;background:var(--board);border:3px solid #2b3570;border-radius:14px;padding:8px 12px 10px;box-shadow:0 6px 0 #070a1e}
+.row1{display:flex;justify-content:space-between;font:12px "Share Tech Mono",monospace;color:#9aa6ff}
+.now{color:#4dff9a}
+.row2{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:2px}
+.dest{display:flex;gap:3px}
+.dest span{background:#0a0e25;border-radius:4px;font:700 26px "Share Tech Mono",monospace;width:1.05em;text-align:center;color:#fff}
+.fl{text-align:center;font:12px "Share Tech Mono",monospace;color:#9aa6ff}
+.fl b{display:block;color:var(--gold);font-size:20px}
+.prog{display:flex;align-items:center;gap:8px;margin-top:6px;font:13px "Share Tech Mono",monospace;color:#9aa6ff}
+.bar{flex:1;height:8px;background:#0a0e25;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6c7bff,var(--gold));transition:width .6s}
+.ticker{margin:6px 10px 0;background:rgba(0,0,0,.45);border-radius:20px;padding:3px 12px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:26px}
+</style>
+<div class="board">
+  <div class="row1"><span>ABFLUG</span><span class="now" id="status">● JETZT BOARDING</span></div>
+  <div class="row2">
+    <div class="dest" id="dest"></div>
+    <div class="fl">FLUG<b id="flno">SL 214</b></div>
+    <div class="fl">GATE<b>A3</b></div>
+  </div>
+  <div class="prog">AN BORD <b id="cnt" style="color:#fff">0/50</b><div class="bar"><i id="barfill"></i></div>✈</div>
+</div>
+<div class="ticker" id="ticker">Schreib etwas in den Chat und steig ein! ✈</div>
+
+<style>
+.scene{position:relative;flex:1;margin-top:6px;overflow:hidden}
+.sky{position:absolute;inset:0 0 42% 0;background:linear-gradient(#6a58b0,#c98fb0 55%,var(--sky2))}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.window{position:absolute;inset:0 0 42% 0;background:repeating-linear-gradient(90deg,transparent 0 23%,#3a2d66 23% 24.2%);pointer-events:none}
+.plane{position:absolute;left:8%;width:84%;top:30%;transition:transform 2.6s cubic-bezier(.5,0,.8,.4),opacity 2.6s}
+.plane.go{transform:translate(70%,-160%) rotate(-14deg) scale(.6);opacity:0}
+.floor{position:absolute;inset:56% 0 0 0;background:var(--floor)}
+.desk{position:absolute;left:50%;top:50%;transform:translateX(-50%);width:150px}
+.bubble{position:absolute;left:50%;top:38%;transform:translateX(-50%);background:#fff;color:#2a2050;border-radius:14px;padding:3px 12px;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 3px 0 #0003}
+.zone{position:absolute;top:63%;bottom:calc(8px + 92px);width:47%;border-radius:12px;padding:20px 4px 4px;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:2px;overflow:hidden}
+.zone h3{position:absolute;top:0;left:0;right:0;text-align:center;font-size:13px;letter-spacing:.5px;color:#fff;border-radius:12px 12px 0 0}
+.eco{left:2%;background:#d9cdef}.eco h3{background:#7a5bc0}
+.biz{right:2%;background:#f6d6e8}.biz h3{background:#c2408a}
+.pax{position:relative;width:38px;text-align:center;animation:pop .45s}
+.pax .av{width:34px;height:34px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;border:2px solid #fff;box-shadow:0 2px 0 #0003;overflow:hidden;background-size:cover}
+.pax small{display:block;font-size:9px;line-height:1.1;color:#2a2050;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pax.first .av{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.pax.first::before{content:"👑";position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-size:12px}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.prices{position:absolute;left:4px;bottom:8px;background:var(--board);border-radius:10px;padding:5px 8px;font-size:12px;line-height:1.35}
+.prices b{color:#7fd7ff}
+.top{position:absolute;right:4px;bottom:8px;background:var(--board);border-radius:10px;padding:5px 8px;font-size:12px;line-height:1.35;max-width:46%}
+.top div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flash{position:absolute;inset:0;display:none;place-items:center;text-align:center;background:rgba(20,16,50,.55);z-index:5}
+.flash.on{display:grid}
+.flash h2{font-size:38px;line-height:1.05;color:var(--gold);text-shadow:0 3px 0 #0006}
+.flash p{font-size:18px}
+#conf{position:absolute;inset:0;pointer-events:none;z-index:6}
+</style>
+<div class="scene" id="scene">
+  <div class="sky"><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" id="skyline"></svg></div>
+  <div class="window"></div>
+  <svg class="plane" id="plane" viewBox="0 0 400 90">
+    <path d="M40 52 Q30 40 60 38 L330 38 Q385 40 392 52 Q385 64 330 64 L60 64 Q36 62 40 52Z" fill="#fff"/>
+    <path d="M60 38 L30 6 L70 6 L120 38Z" fill="#6c4fd1"/>
+    <path d="M180 60 L240 88 L270 88 L240 60Z" fill="#d7d2ee"/>
+    <path d="M368 46 Q382 48 386 52 L366 52Z" fill="#27305e"/>
+    <g fill="#27305e" id="wins"></g>
+    <path d="M40 56 L392 56" stroke="#6c4fd1" stroke-width="3"/>
+  </svg>
+  <div class="floor"></div>
+  <svg class="desk" viewBox="0 0 150 70">
+    <rect x="0" y="34" width="150" height="36" rx="6" fill="#7a3a52"/><rect x="0" y="34" width="150" height="8" rx="4" fill="#9a4f6c"/>
+    <circle cx="45" cy="18" r="12" fill="#f3c9a1"/><rect x="33" y="30" width="24" height="12" rx="5" fill="#6b2140"/><path d="M33 12 Q45 0 57 12Z" fill="#6b2140"/>
+    <circle cx="105" cy="18" r="12" fill="#f3c9a1"/><rect x="93" y="30" width="24" height="12" rx="5" fill="#6b2140"/><path d="M93 12 Q105 0 117 12Z" fill="#6b2140"/>
+    <text x="75" y="60" text-anchor="middle" font-size="12" fill="#ffd23f" font-family="Share Tech Mono">GATE A3</text>
+  </svg>
+  <div class="bubble" id="bubble">Nächster Gast, bitte!</div>
+  <div class="zone eco"><h3>ECONOMY</h3><div id="eco" style="display:contents"></div></div>
+  <div class="zone biz"><h3>BUSINESS & FIRST</h3><div id="biz" style="display:contents"></div></div>
+  <div class="prices"><div>💬 Kommentar · ❤️ Folgen = Einsteigen</div><div><b>💎 1+</b> Economy Plus</div><div><b>💎 10+</b> Business</div><div><b>💎 99+</b> First Class</div><div><b>💎 299+</b> Überraschung</div></div>
+  <div class="top" id="top"><b>🏆 Top-Gäste</b><div>noch niemand</div></div>
+  <div class="flash" id="flash"><div><h2 id="fh"></h2><p id="fp"></p></div></div>
+  <canvas id="conf"></canvas>
+</div>
+
+<style>
+.menu{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:10px;right:10px;display:flex;gap:6px;z-index:9}
+.menu button{font:700 13px "Baloo 2";border:0;border-radius:20px;padding:6px 12px;background:rgba(0,0,0,.5);color:#fff;min-height:36px}
+.panel{position:absolute;inset:0;z-index:10;background:rgba(8,10,30,.94);padding:calc(env(safe-area-inset-top) + 20px) 18px 20px;overflow:auto;display:none}
+.panel.on{display:block}
+.panel h2{font-size:28px;line-height:1.1;margin-bottom:8px}
+.panel p,.panel li{font-size:15px;color:#cfd3ff;margin-bottom:8px}
+.panel ol{padding-left:20px;margin-bottom:10px}
+.panel input{width:100%;font:16px "Baloo 2";padding:10px 12px;border-radius:12px;border:2px solid #39448a;background:#10153a;color:#fff;margin:6px 0}
+.panel button{font:700 16px "Baloo 2";border:0;border-radius:14px;padding:10px 14px;min-height:46px;background:var(--gold);color:#1a1440;margin:4px 4px 4px 0}
+.panel button.alt{background:#2b3570;color:#fff}
+#msg{min-height:22px;color:var(--gold);font-size:15px;margin:6px 0}
+.btns{display:flex;flex-wrap:wrap}
+#hand{inset:auto 0 0 0;padding:12px 14px calc(env(safe-area-inset-bottom) + 10px);border-radius:18px 18px 0 0}
+#hand h2{font-size:20px;margin:0}
+</style>
+<div class="menu"><button id="mSet">⚙︎ Einstellungen</button><button id="mHand">＋ Gast</button><span id="live" style="margin-left:auto;align-self:center;font-size:13px;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:20px">offline</span></div>
+
+<div class="panel on" id="setup">
+  <h2>Abflug LIVE ✈</h2>
+  <p>Deine Zuschauer steigen als Passagiere ein. Kommentar oder Folgen = Platz in der Economy, Geschenke = bessere Klasse. Bei 50 Gästen hebt der Flieger ab und das nächste Ziel startet.</p>
+  <ol>
+    <li>Gib unten deinen TikTok-Namen ein und tippe auf „Verbinden“.</li>
+    <li>Öffne TikTok → LIVE → <b>Handyspiele</b> → LIVE gehen.</li>
+    <li>Wechsle zurück hierher. Das Spiel läuft, solange du hier bist.</li>
+  </ol>
+  <input id="user" placeholder="@dein_tiktok_name" autocapitalize="off" autocomplete="off">
+  <div class="btns"><button id="go">Verbinden</button><button class="alt" id="noconn">Ohne Verbindung starten</button></div>
+  <div id="msg"></div>
+  <p style="font-size:13px">Ohne Verbindung trägst du Gäste selbst über „＋ Gast“ ein.</p>
+</div>
+
+<div class="panel" id="hand">
+  <h2>Gast eintragen</h2>
+  <input id="hname" placeholder="Name aus dem Chat">
+  <div class="btns">
+    <button id="hc">Einsteigen</button><button class="alt" data-g="1">💎 1</button><button class="alt" data-g="10">💎 10</button><button class="alt" data-g="99">💎 99</button><button class="alt" data-g="299">💎 299</button>
+  </div>
+  <button class="alt" id="hclose">Schließen</button>
+</div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CAP=50;
+const ROUTES=[["PARIS","SL 214"],["ROM","SL 318"],["DUBAI","SL 502"],["TOKIO","SL 777"],["NEW YORK","SL 101"],["ISTANBUL","SL 246"],["LONDON","SL 330"],["BALI","SL 909"]];
+const COLORS=["#ff6b6b","#4dabf7","#51cf66","#fcc419","#cc5de8","#ff922b","#20c997","#f06595"];
+let route=0,pax=new Map(),gifts=new Map(),departing=false;
+
+/* Skyline je Ziel */
+const SKY={
+ "PARIS":'<path d="M200 260 L190 120 L200 40 L210 120Z M180 200 h40 M186 160 h28" stroke="#3a2d66" stroke-width="6" fill="none"/>',
+ "ROM":'<path d="M130 260 v-70 a70 50 0 0 1 140 0 v70Z" fill="#3a2d66"/><path d="M150 230 v-30 M180 230 v-30 M210 230 v-30 M240 230 v-30" stroke="#c98fb0" stroke-width="10"/>',
+ "DUBAI":'<path d="M195 260 L198 30 L202 30 L205 260Z M188 260 L192 120 L208 120 L212 260Z" fill="#3a2d66"/>',
+ "TOKIO":'<path d="M200 260 L185 60 L200 30 L215 60Z" fill="#3a2d66"/><circle cx="300" cy="80" r="26" fill="#ffefe0" opacity=".7"/>',
+ "NEW YORK":'<path d="M120 260v-120h30v120 M160 260v-170h28v170 M196 260v-140h34v140 M240 260v-100h30v100" fill="#3a2d66"/>',
+ "ISTANBUL":'<path d="M140 260 v-50 a60 60 0 0 1 120 0 v50Z M120 260 v-140 h8 v140 M272 260 v-140 h8 v140" fill="#3a2d66"/>',
+ "LONDON":'<path d="M190 260 v-170 l10 -24 l10 24 v170Z" fill="#3a2d66"/><circle cx="200" cy="110" r="7" fill="#ffd23f"/>',
+ "BALI":'<path d="M0 260 Q100 200 200 230 T400 220 V260Z" fill="#3a2d66"/><path d="M280 230 q-4 -60 6 -90 M286 140 q-30 0 -40 14 M286 140 q30 -4 40 12" stroke="#3a2d66" stroke-width="5" fill="none"/>'
+};
+let w='';for(let i=0;i<13;i++)w+=`<rect x="${100+i*20}" y="44" width="9" height="8" rx="3"/>`;$("wins").innerHTML=w;
+
+function setRoute(){
+  const [d,f]=ROUTES[route%ROUTES.length];
+  $("dest").innerHTML=[...d].map(c=>`<span>${c===" "?"&nbsp;":esc(c)}</span>`).join("");
+  $("flno").textContent=f;
+  $("skyline").innerHTML='<circle cx="320" cy="70" r="30" fill="#ffd9b8" opacity=".8"/>'+(SKY[d]||"");
+}
+function initials(n){return (n.replace(/^@/,"").match(/[\p{L}\p{N}]/u)||["?"])[0].toUpperCase()}
+function cls(total){return total>=99?"first":total>=10?"biz":total>=1?"plus":"eco"}
+function render(){
+  const list=[...pax.values()];
+  const html=p=>{const c=COLORS[[...p.id].reduce((a,ch)=>a+ch.charCodeAt(0),0)%COLORS.length];
+    const st=p.pic?`background-image:url('${esc(p.pic)}')`:`background:${c}`;
+    return `<div class="pax ${p.cls==="first"?"first":""}"><div class="av" style="${st}">${p.pic?"":esc(initials(p.name))}</div><small>${esc(p.name)}</small></div>`};
+  $("eco").innerHTML=list.filter(p=>p.cls==="eco"||p.cls==="plus").slice(-24).map(html).join("");
+  $("biz").innerHTML=list.filter(p=>p.cls==="biz"||p.cls==="first").sort((a,b)=>b.total-a.total).slice(0,24).map(html).join("");
+  $("cnt").textContent=`${Math.min(pax.size,CAP)}/${CAP}`;
+  $("barfill").style.width=Math.min(100,pax.size/CAP*100)+"%";
+  const top=[...gifts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3);
+  $("top").innerHTML="<b>🏆 Top-Gäste</b>"+(top.length?top.map(([n,v],i)=>`<div>${["🥇","🥈","🥉"][i]} ${esc(n)} · ${v}💎</div>`).join(""):"<div>noch niemand</div>");
+}
+let bt;function say(t){$("bubble").textContent=t;clearTimeout(bt);bt=setTimeout(()=>$("bubble").textContent="Nächster Gast, bitte!",3500)}
+let tq=[],tt=null;function tick(t){tq.push(t);if(!tt)nextTick()}
+function nextTick(){if(!tq.length){tt=null;return}$("ticker").textContent=tq.shift();tt=setTimeout(nextTick,1600)}
+
+function board(user,diamonds=0){
+  if(departing||!user||!user.id)return;
+  let p=pax.get(user.id);
+  const isNew=!p;
+  if(isNew){if(pax.size>=CAP)return;p={id:user.id,name:user.name||user.id,pic:user.pic||"",total:0,cls:"eco"};pax.set(user.id,p)}
+  if(user.pic&&!p.pic)p.pic=user.pic;
+  if(diamonds>0){p.total+=diamonds;gifts.set(p.name,(gifts.get(p.name)||0)+diamonds)}
+  const before=p.cls;p.cls=cls(p.total);
+  if(isNew){tick(`✈ ${p.name} ist eingestiegen`);say(`Willkommen an Bord, ${p.name}!`)}
+  if(diamonds>0&&before!==p.cls){const n={plus:"Economy Plus",biz:"Business",first:"First Class"}[p.cls];tick(`⭐ ${p.name} fliegt jetzt ${n}`);say(`Upgrade für ${p.name}!`)}
+  if(diamonds>=299){show("Überraschung! 🎉",`${p.name} lädt alle zum Sekt ein`);confetti()}
+  render();
+  if(pax.size>=CAP)depart();
+}
+function show(h,t,ms=3200){$("fh").textContent=h;$("fp").textContent=t;$("flash").classList.add("on");setTimeout(()=>$("flash").classList.remove("on"),ms)}
+function depart(){
+  departing=true;$("status").textContent="● LETZTER AUFRUF";say("Bitte anschnallen!");
+  setTimeout(()=>{$("plane").classList.add("go");show(`Abflug nach ${ROUTES[route%ROUTES.length][0]}!`,"Danke an alle 50 Passagiere ✈",3600);confetti()},2000);
+  setTimeout(()=>{route++;pax.clear();setRoute();render();$("plane").style.transition="none";$("plane").classList.remove("go");void $("plane").offsetWidth;$("plane").style.transition="";$("status").textContent="● JETZT BOARDING";departing=false;tick("Neuer Flug! Schreib in den Chat und steig ein ✈")},6500);
+}
+function confetti(){
+  const c=$("conf"),x=c.getContext("2d");c.width=c.clientWidth;c.height=c.clientHeight;
+  const ps=Array.from({length:120},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*3,r:Math.random()*6,c:COLORS[Math.random()*8|0]}));
+  let f=0;(function loop(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin((p.y+p.r*30)/30);x.fillStyle=p.c;x.fillRect(p.x,p.y,6,9)});if(++f<200)requestAnimationFrame(loop);else x.clearRect(0,0,c.width,c.height)})();
+}
+
+/* TikTok-Verbindung (Euler Stream WebSocket, inoffiziell). Robust gegen unterschiedliche Nachrichtenformate. */
+function findUser(o,d=0){if(!o||typeof o!=="object"||d>4)return null;
+  if(o.uniqueId||o.unique_id||o.nickname){const id=o.uniqueId||o.unique_id||o.userId||o.nickname;let pic="";const pp=o.profilePicture||o.avatarThumb||o.avatar_thumb||o.profilePictureUrl;
+    if(typeof pp==="string")pic=pp;else if(pp){const u=pp.urls||pp.url||pp.urlList||pp.url_list;if(Array.isArray(u))pic=u[0]||""}
+    return {id:String(id),name:String(o.nickname||id).slice(0,18),pic}}
+  for(const k of ["user","toUser"])if(o[k]){const u=findUser(o[k],d+1);if(u)return u}
+  for(const k in o){const v=o[k];if(v&&typeof v==="object"){const u=findUser(v,d+1);if(u)return u}}return null}
+function num(o,keys,d=0){if(!o||typeof o!=="object"||d>4)return 0;for(const k of keys)if(typeof o[k]==="number"||(typeof o[k]==="string"&&/^\d+$/.test(o[k])))return +o[k];for(const k in o){const v=o[k];if(v&&typeof v==="object"){const n=num(v,keys,d+1);if(n)return n}}return 0}
+function handle(m){
+  const type=String(m.type||m.event||m.method||"").toLowerCase();const data=m.data||m;
+  const u=findUser(data);if(!u)return;
+  if(type.includes("gift")){
+    const gt=num(data,["giftType"]);const end=data.repeatEnd??data.repeat_end;
+    if(gt===1&&end!==true&&end!==1)return; /* Combo läuft noch: erst am Ende zählen */
+    const each=num(data,["diamondCount","diamond_count"])||1;const rep=num(data,["repeatCount","repeat_count"])||1;
+    board(u,each*rep);
+  }else if(type.includes("chat")||type.includes("social")||type.includes("follow")||type.includes("like")||type.includes("share")){board(u,0)}
+}
+function flatten(raw){let m;try{m=JSON.parse(raw)}catch{return[]}
+  if(Array.isArray(m))return m;for(const k of ["messages","events","data"])if(Array.isArray(m[k]))return m[k];return [m]}
+let ws,want="";
+function connect(name){
+  want=name.replace(/^@/,"").trim();if(!want){$("msg").textContent="Bitte deinen TikTok-Namen eingeben.";return}
+  try{localStorage.setItem("abflug-user",want)}catch{}
+  $("msg").textContent="Verbinde …";
+  try{ws=new WebSocket("wss://ws.eulerstream.com?uniqueId="+encodeURIComponent(want))}catch(e){fail();return}
+  let opened=false;
+  ws.onopen=()=>{opened=true;$("live").textContent="● verbunden";$("live").style.background="#1f8f4e";$("setup").classList.remove("on")};
+  ws.onmessage=e=>{if(typeof e.data==="string")flatten(e.data).forEach(handle)};
+  ws.onerror=()=>{if(!opened)fail()};
+  ws.onclose=e=>{$("live").textContent="offline";$("live").style.background="rgba(0,0,0,.5)";
+    if(e.code===4404){$("msg").textContent="Du bist noch nicht live. Starte zuerst dein LIVE, dann nochmal verbinden.";$("setup").classList.add("on")}
+    else if(opened&&want)setTimeout(()=>connect(want),4000)};
+}
+function fail(){$("msg").textContent="Verbindung blockiert. In dieser Vorschau ist das gesperrt – öffne das Spiel über den eigenen Link. Bis dahin: „Ohne Verbindung starten“."}
+try{const s=localStorage.getItem("abflug-user");if(s)$("user").value="@"+s}catch{}
+$("go").onclick=()=>connect($("user").value);
+$("noconn").onclick=()=>$("setup").classList.remove("on");
+$("mSet").onclick=()=>$("setup").classList.add("on");
+$("mHand").onclick=()=>{$("hand").classList.add("on");$("hname").focus()};
+$("hclose").onclick=()=>$("hand").classList.remove("on");
+const hn=()=>{const n=$("hname").value.trim();return n?{id:"h:"+n.toLowerCase(),name:n.slice(0,18)}:null};
+$("hc").onclick=()=>{const u=hn();if(u){board(u,0);$("hname").value=""}};
+document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const u=hn();if(u){board(u,+b.dataset.g);$("hname").value=""}});
+setRoute();render();
+}
+</script>
+</body>
+</html>
